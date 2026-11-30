@@ -35,3 +35,7 @@ Reasonable refactors and dependency replacements are allowed when the stable evi
 - Use current native CI and Rulesets for normal merges. Do not restore Evidence Gate, R3/R4 approvals, or mandatory AI review. Trust-root changes remain excluded from unattended native auto-merge and can use the normal authenticated merge path once required checks pass.
 - Major dependency upgrades require compatibility evidence; lockfile-only changes are not proof of a safe upgrade.
 - Preserve licenses, notices, provenance and historical evidence.
+
+## Retired CodeForge integration
+
+CodeForge integration is retired across active repositories. Do not add CodeForge PR, main-branch or release checks, required statuses, or automation dependencies. Preserve native CI, tests, security checks, branch protection and release verification. Historical evidence and the CodeForge Engine product remain available.

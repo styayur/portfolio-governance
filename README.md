@@ -28,3 +28,7 @@ The reusable Evidence Gate and its AI review job are not executable workflows. T
 Scheduled and dispatched audits write machine-readable artifacts under `evidence/` in workflow runs. Required record states are `PASS`, `FAIL`, `BLOCKED`, `NOT_APPLICABLE`, and `NOT_VERIFIED`.
 
 Scores never override a security blocker, missing evidence, an unavailable native runner, a paid-provider authorization gap, or a failed real-world acceptance test.
+
+## Retired CodeForge integration
+
+CodeForge integration is retired across active repositories. Do not add CodeForge PR, main-branch or release checks, required statuses, or automation dependencies. Preserve native CI, tests, security checks, branch protection and release verification. Historical evidence and the CodeForge Engine product remain available.
