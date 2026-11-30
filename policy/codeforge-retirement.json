@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "status": "retired",
+  "scope": "All active styayur-owned repositories",
+  "automaticChecks": false,
+  "requiredStatusChecks": false,
+  "releaseDependencies": false,
+  "preserve": ["repository-native CI", "tests", "security checks", "branch protection", "release verification", "CodeForge Engine product", "historical evidence"],
+  "archivedRepositories": "Do not modify"
+}

@@ -64,3 +64,21 @@ def test_native_automerge_does_not_execute_untrusted_heads():
     assert 'pull_request' in triggers
     assert 'actions/checkout' not in text
     assert '--admin' not in text
+
+
+def test_agent_rendering_does_not_restore_retired_codeforge_checks(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import render_agents
+    workflows = tmp_path / '.github' / 'workflows'
+    workflows.mkdir(parents=True)
+    (workflows / 'codeforge-regression.yml').write_text('name: CodeForge regression\n')
+    (workflows / 'ci.yml').write_text('name: Native CI\n')
+    rendered = render_agents.render({'name': 'sample'}, tmp_path)
+    assert 'Native CI' in rendered
+    assert 'codeforge-regression.yml' not in rendered
+    assert 'CodeForge integration is retired' in rendered
+    policy = json.loads((ROOT / 'policy/codeforge-retirement.json').read_text())
+    assert policy['automaticChecks'] is False
+    assert policy['requiredStatusChecks'] is False
+    assert policy['releaseDependencies'] is False

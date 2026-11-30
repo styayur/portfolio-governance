@@ -70,6 +70,8 @@ def workflows(path: Path):
             if line.startswith('name:'):
                 name = line.split(':', 1)[1].strip()
                 break
+        if 'codeforge' in (wf.name + ' ' + name).casefold():
+            continue
         rows.append({'path': str(wf.relative_to(path)), 'name': name or wf.stem})
     return rows
 
@@ -131,6 +133,7 @@ def render(repo: dict, path: Path):
         '- Do not force-push, bypass rulesets, overwrite existing releases/tags/signatures or delete audit evidence.',
         '- Major dependency and public-contract changes require compatibility evidence within the user-authorized scope.',
         '- Verify the exact PR head using current repository-native CI and GitHub Rulesets. Evidence Gate, R3/R4 approvals and mandatory AI review are retired; do not restore them.',
+        '- CodeForge integration is retired: do not add its PR, main-branch or release checks, required statuses or automation dependencies. Preserve native CI and the CodeForge Engine product and history.',
     ]
     return '\n'.join(lines).rstrip() + '\n'
 
