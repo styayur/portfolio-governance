@@ -64,7 +64,7 @@ def evidence():
 def repository(**changes):
     value = {
         "id": 1, "name": "example", "full_name": "styayur/example",
-        "private": False, "visibility": "public", "default_branch": "main",
+        "private": False, "visibility": "public", "default_branch": "main", "archived": False,
     }
     value.update(changes)
     return value
@@ -113,6 +113,8 @@ def mock_api(monkeypatch, repositories=None, overrides=None):
             value = data["codeql_default_setup"]
         elif path.endswith("/code-scanning/analyses"):
             value = data["codeql_analyses"]
+        elif "/code-scanning/analyses/" in path:
+            value = sarif_document("codeql/python-queries")
         elif path.endswith("/contents/" + WORKFLOW_PATH):
             value = {
                 "sha": OLD_HEAD, "encoding": "base64",
@@ -134,6 +136,21 @@ def mock_api(monkeypatch, repositories=None, overrides=None):
 
     monkeypatch.setattr(audit.subprocess, "run", run)
     return calls
+
+
+def sarif_document(*packages, **changes):
+    value = {
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "CodeQL"}, "extensions": [{"name": name} for name in packages]},
+            "versionControlProvenance": [{
+                "repositoryUri": "https://github.com/styayur/example",
+                "revisionId": HEAD, "branch": "refs/heads/main",
+            }],
+        }],
+    }
+    value.update(changes)
+    return value
 
 
 def test_import_has_no_network_filesystem_or_output_side_effects(monkeypatch, capsys):
@@ -325,7 +342,7 @@ def test_default_setup_language_coverage_requires_every_configured_language():
     assert result["status"] == "MISSING"
     assert result["missing_languages"] == ["javascript-typescript"]
     data["codeql_analyses"] += [analysis(
-        id=11, category="/language:javascript", environment='{"language":"javascript"}',
+        id=12, category="/language:javascript", environment='{"language":"javascript"}',
     )]
     assert audit.codeql_coverage(HEAD, "main", data)["status"] == "SUCCESS"
 
@@ -677,10 +694,10 @@ def test_unknown_analysis_count_is_not_reported_as_zero(monkeypatch, tmp_path):
     assert "| PERMISSION | unknown | UNKNOWN |" in (tmp_path / "audit-summary.md").read_text(encoding="utf-8")
 
 
-def test_self_governance_preserves_required_name_and_gates_both_languages():
+def test_self_governance_preserves_required_name_and_gates_all_languages():
     workflow = yaml.safe_load((ROOT / ".github/workflows/self-governance.yml").read_text(encoding="utf-8"))
     codeql = workflow["jobs"]["codeql"]
-    assert codeql["strategy"]["matrix"]["language"] == ["python", "actions"]
+    assert codeql["strategy"]["matrix"]["language"] == ["python", "actions", "javascript-typescript"]
     assert codeql["strategy"]["fail-fast"] is False
     init = next(step for step in codeql["steps"] if "codeql-action/init@" in step.get("uses", ""))
     assert init["with"]["languages"] == "${{ matrix.language }}"
@@ -691,3 +708,277 @@ def test_self_governance_preserves_required_name_and_gates_both_languages():
     assert required["if"] == "always()"
     assert required["steps"][0]["env"]["CODEQL_RESULT"] == "${{ needs.codeql.result }}"
     assert required["steps"][0]["run"] == 'test "$CODEQL_RESULT" = success'
+
+
+def test_archived_coverage_retains_evidence_and_is_not_applicable():
+    data = evidence()
+    data["codeql_analyses"] = audit.api_error("Code scanning is disabled", "DISABLED", 1, 403)
+    data["codeql_runs"]["workflow_runs"] = [workflow_run(conclusion="failure")]
+    result = audit.codeql_coverage(HEAD, "main", data, archived=True)
+    assert result["status"] == "NOT_APPLICABLE"
+    assert result["reason"] == "REPOSITORY_ARCHIVED"
+    assert result["current_analysis_count"] is None
+    assert result["language_coverage"]["status"] == "NOT_APPLICABLE"
+    assert result["workflow_runs"][0]["conclusion"] == "failure"
+    assert result["errors"]["codeql_analyses"]["_category"] == "DISABLED"
+
+
+def test_archived_expected_unavailable_is_retained_without_partial_collection(monkeypatch, tmp_path):
+    disabled = audit.api_error("Code scanning is not enabled", "DISABLED", 1, 403)
+    unavailable = audit.api_error(
+        "Dependabot alerts are not available for archived repositories.", "NOT_APPLICABLE", 1, 403,
+    )
+    calls = mock_api(monkeypatch, repositories=[repository(archived=True)], overrides={
+        "repos/styayur/example/dependabot/alerts": unavailable,
+        "repos/styayur/example/code-scanning/default-setup": disabled,
+        "repos/styayur/example/code-scanning/alerts": disabled,
+        "repos/styayur/example/code-scanning/analyses": disabled,
+    })
+    assert audit.main(["--output-dir", str(tmp_path)]) == 0
+    inv = json.loads((tmp_path / "portfolio-inventory.json").read_text(encoding="utf-8"))
+    assert inv["meta"]["status"] == "COMPLETE"
+    assert inv["meta"]["errors"] == []
+    assert len(inv["meta"]["expected_unavailable_endpoints"]) == 4
+    item = inv["repositories"][0]
+    assert item["codeql_coverage"]["status"] == "NOT_APPLICABLE"
+    assert item["dependabot_alerts"]["status"] == "ERROR"
+    assert "count" not in item["dependabot_alerts"]
+    assert item["api_status"]["dependabot"]["expected_unavailable"] is True
+    assert not any("/code-scanning/analyses/" in path for path, _ in calls)
+
+
+@pytest.mark.parametrize(("message", "http_status", "category"), [
+    ("Resource not accessible by integration", 403, "PERMISSION"),
+    ("Bad credentials", 401, "AUTHENTICATION"),
+    ("Rate limit exceeded", 403, "RATE_LIMIT"),
+    ("Not Found", 404, "NOT_FOUND"),
+    ("Code scanning is disabled", 503, "SERVICE"),
+])
+def test_archived_unexpected_endpoint_failures_stay_partial(monkeypatch, message, http_status, category):
+    mock_api(monkeypatch, repositories=[repository(archived=True)], overrides={
+        "repos/styayur/example/code-scanning/analyses": audit.api_error(message, category, 1, http_status),
+    })
+    inventory, _ = audit.collect_inventory()
+    assert inventory["meta"]["status"] == "PARTIAL"
+    assert inventory["meta"]["error_counts"] == {category: 1}
+    assert inventory["meta"]["expected_unavailable_endpoints"] == []
+    assert inventory["repositories"][0]["codeql_coverage"]["status"] == "NOT_APPLICABLE"
+
+
+def test_active_disabled_scanning_is_not_an_expected_archival_exception(monkeypatch):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": audit.api_error(
+            "Code scanning is disabled", "DISABLED", 1, 403,
+        ),
+    })
+    inventory, _ = audit.collect_inventory()
+    assert inventory["meta"]["status"] == "PARTIAL"
+    assert inventory["meta"]["expected_unavailable_endpoints"] == []
+    assert inventory["repositories"][0]["codeql_coverage"]["status"] == "DISABLED"
+
+
+def test_removed_workflow_is_absent_only_with_complete_current_tree(monkeypatch):
+    stale_path = ".github/workflows/removed-codeql.yml"
+    missing = audit.api_error("Not Found", "NOT_FOUND", 1, 404)
+    calls = mock_api(monkeypatch, overrides={
+        "repos/styayur/example/actions/workflows": {"total_count": 2, "workflows": [
+            {"id": 30, "path": WORKFLOW_PATH, "state": "active"},
+            {"id": 31, "path": stale_path, "state": "active"},
+        ]},
+        "repos/styayur/example/contents/" + WORKFLOW_PATH: missing,
+        "repos/styayur/example/contents/" + stale_path: missing,
+        f"repos/styayur/example/git/trees/{HEAD}": {"tree": [], "truncated": False},
+    })
+    inventory, raw = audit.collect_inventory()
+    assert inventory["meta"]["status"] == "COMPLETE"
+    assert inventory["repositories"][0]["api_status"][stale_path]["status"] == "ABSENT"
+    assert sum("/git/trees/" in path for path, _ in calls) == 1
+    source = raw["styayur/example"]["workflow_sources"][stale_path]
+    assert source["commit_sha"] == HEAD
+    assert source["api_error"]["_http_status"] == 404
+
+
+@pytest.mark.parametrize("tree", [
+    {"tree": [], "truncated": True},
+    {"tree": [{"path": WORKFLOW_PATH, "type": "blob"}], "truncated": False},
+    {"tree": [{"path": None}], "truncated": False},
+    audit.api_error("Forbidden", "PERMISSION", 1, 403),
+])
+def test_unproven_workflow_absence_preserves_error(monkeypatch, tree):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/contents/" + WORKFLOW_PATH: audit.api_error("Not Found", "NOT_FOUND", 1, 404),
+        f"repos/styayur/example/git/trees/{HEAD}": tree,
+    })
+    inventory, _ = audit.collect_inventory()
+    assert inventory["meta"]["status"] == "PARTIAL"
+    assert inventory["repositories"][0]["api_status"][WORKFLOW_PATH]["status"] == "ERROR"
+    assert inventory["repositories"][0]["codeql_coverage"]["status"] in {"ERROR", "PERMISSION"}
+
+
+@pytest.mark.parametrize("category", ["agentic-actions", "/language:actions"])
+def test_existing_sarif_proves_multiple_languages_in_one_analysis(monkeypatch, category):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/languages": {"TypeScript": 100},
+        "repos/styayur/example/code-scanning/default-setup": {"state": "not-configured"},
+        "repos/styayur/example/code-scanning/analyses": [analysis(category=category, environment="{}")],
+        "repos/styayur/example/code-scanning/analyses/10": sarif_document(
+            "codeql/actions-queries", "codeql/actions-all", "codeql/javascript-queries", "codeql/javascript-all",
+        ),
+    })
+    inventory, raw = audit.collect_inventory()
+    coverage = inventory["repositories"][0]["codeql_coverage"]
+    assert inventory["meta"]["status"] == "COMPLETE"
+    assert coverage["status"] == "SUCCESS"
+    assert coverage["current_analysis_count"] == 1
+    assert coverage["language_coverage"]["analyzed"] == ["actions", "javascript-typescript"]
+    assert coverage["language_coverage"]["unidentified_analysis_ids"] == []
+    record = coverage["language_evidence"][0]
+    assert record["source"] == "sarif_query_packages"
+    assert record["analysis_id"] == 10
+    assert record["commit_sha"] == HEAD
+    assert record["packages"] == ["codeql/actions-queries", "codeql/javascript-queries"]
+    assert len(record["sha256"]) == 64
+    assert raw["styayur/example"]["codeql_sarif"]["10"] == record
+    assert "runs" not in record
+
+
+def test_sarif_fetch_only_targets_latest_successful_current_analysis(monkeypatch):
+    calls = mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": [
+            analysis(id=9, category="custom", environment="{}", created_at="2026-12-03T00:40:00Z"),
+            analysis(id=10, category="custom", environment="{}"),
+            analysis(id=11, category="custom", environment="{}", commit_sha=OLD_HEAD),
+            analysis(id=12, category="other", environment="{}", error="failed"),
+            analysis(id=13, category="custom", environment="{}", ref="refs/pull/1/merge"),
+        ],
+    })
+    audit.collect_inventory()
+    assert [path for path, _ in calls if "/code-scanning/analyses/" in path] == [
+        "repos/styayur/example/code-scanning/analyses/10",
+    ]
+
+
+def test_complete_metadata_coverage_does_not_fetch_sarif(monkeypatch):
+    calls = mock_api(monkeypatch)
+    audit.collect_inventory()
+    assert not any("/code-scanning/analyses/" in path for path, _ in calls)
+
+
+def test_sarif_query_evidence_takes_precedence_over_an_incomplete_category(monkeypatch):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": [analysis()],
+        "repos/styayur/example/code-scanning/analyses/10": sarif_document("codeql/actions-queries"),
+    })
+    inventory, _ = audit.collect_inventory()
+    coverage = inventory["repositories"][0]["codeql_coverage"]
+    assert coverage["status"] == "MISSING"
+    assert coverage["missing_languages"] == ["python"]
+    assert coverage["language_coverage"]["analyzed"] == ["actions"]
+
+
+def test_sarif_libraries_and_workflow_languages_cannot_prove_coverage(monkeypatch):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": [analysis(category="custom", environment="{}")],
+        "repos/styayur/example/code-scanning/analyses/10": sarif_document("codeql/python-all", "codeql/actions-all"),
+        "repos/styayur/example/contents/" + WORKFLOW_PATH: {
+            "sha": OLD_HEAD, "encoding": "base64",
+            "content": base64.b64encode(b"""
+jobs:
+  security:
+    steps:
+      - uses: github/codeql-action/init@abc
+        with:
+          languages: python, actions
+""").decode(),
+        },
+    })
+    inventory, _ = audit.collect_inventory()
+    coverage = inventory["repositories"][0]["codeql_coverage"]
+    assert coverage["status"] == "MISSING"
+    assert coverage["language_coverage"]["status"] == "UNKNOWN"
+    assert coverage["language_coverage"]["analyzed"] == []
+
+
+@pytest.mark.parametrize(("response", "category", "status"), [
+    (audit.api_error("Forbidden", "PERMISSION", 1, 403), "PERMISSION", "PERMISSION"),
+    (audit.api_error("Not Found", "NOT_FOUND", 1, 404), "NOT_FOUND", "ERROR"),
+    ({}, "INVALID_RESPONSE", "ERROR"),
+    (sarif_document(runs=[{"tool": {"driver": {"name": "Other"}}}]), "INVALID_RESPONSE", "ERROR"),
+    (sarif_document(runs=[{"tool": {"driver": {"name": "CodeQL"}, "extensions": [None]}}]), "INVALID_RESPONSE", "ERROR"),
+])
+def test_sarif_failure_is_classified_and_never_infers_success(monkeypatch, response, category, status):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": [analysis(category="custom", environment="{}")],
+        "repos/styayur/example/code-scanning/analyses/10": response,
+    })
+    inventory, _ = audit.collect_inventory()
+    assert inventory["meta"]["status"] == "PARTIAL"
+    assert inventory["meta"]["error_counts"] == {category: 1}
+    coverage = inventory["repositories"][0]["codeql_coverage"]
+    assert coverage["status"] == status
+    assert coverage["current_analysis_count"] == 1
+    assert coverage["language_coverage"]["status"] == "UNKNOWN"
+
+
+def test_sarif_provenance_and_saved_evidence_must_match_current_analysis():
+    document = sarif_document("codeql/python-queries", "codeql/actions-queries")
+    document["runs"][0]["versionControlProvenance"][0]["revisionId"] = OLD_HEAD
+    assert audit.sarif_language_evidence(document, analysis(), "styayur/example")["_category"] == "INVALID_RESPONSE"
+    data = evidence()
+    data["codeql_analyses"] = [analysis(category="custom", environment="{}")]
+    data["codeql_sarif"] = {"10": {
+        "analysis_id": 10, "commit_sha": OLD_HEAD, "ref": "refs/heads/main",
+        "languages": ["actions", "python"],
+    }}
+    assert audit.codeql_coverage(HEAD, "main", data)["status"] == "ERROR"
+
+
+@pytest.mark.parametrize("field", ["repositoryUri", "revisionId", "branch"])
+def test_sarif_explicit_provenance_mismatch_is_rejected(field):
+    document = sarif_document("codeql/actions-queries")
+    document["runs"][0]["versionControlProvenance"][0][field] = "mismatched"
+    result = audit.sarif_language_evidence(document, analysis(), "styayur/example")
+    assert result["_category"] == "INVALID_RESPONSE"
+
+
+def test_sarif_without_optional_provenance_remains_bound_to_analysis_endpoint():
+    document = sarif_document("codeql/actions-queries")
+    del document["runs"][0]["versionControlProvenance"]
+    result = audit.sarif_language_evidence(document, analysis(), "styayur/example")
+    assert result["commit_sha"] == HEAD
+    assert result["ref"] == "refs/heads/main"
+    assert result["endpoint"] == "repos/styayur/example/code-scanning/analyses/10"
+    assert result["languages"] == ["actions"]
+
+
+def test_audit_uses_only_installed_app_read_permissions():
+    workflow = yaml.safe_load((ROOT / ".github/workflows/portfolio-audit.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["audit"]["steps"]
+    app = next(step for step in steps if step.get("id") == "app")
+    assert app["with"]["permission-metadata"] == "read"
+    for name, value in app["with"].items():
+        if name.startswith("permission-"):
+            assert value == "read" or value.startswith("${{ steps.app-permissions.outputs.")
+    collect = next(step for step in steps if "audit_portfolio.py" in step.get("run", ""))
+    assert collect["env"]["GH_TOKEN"] == "${{ steps.app.outputs.token }}"
+    assert "PORTFOLIO_PROJECT_TOKEN" not in json.dumps(workflow)
+    assert "PORTFOLIO_PROJECT_TOKEN" in (ROOT / ".github/workflows/project-sync.yml").read_text(encoding="utf-8")
+
+
+def test_valid_partial_evidence_passes_schema_validation_while_collection_fails(monkeypatch, tmp_path):
+    mock_api(monkeypatch, overrides={
+        "repos/styayur/example/code-scanning/analyses": audit.api_error("Forbidden", "PERMISSION", 1, 403),
+    })
+    assert audit.main(["--output-dir", str(tmp_path)]) == 1
+    workflow = yaml.safe_load((ROOT / ".github/workflows/portfolio-audit.yml").read_text(encoding="utf-8"))
+    validate = next(step for step in workflow["jobs"]["audit"]["steps"] if step.get("name") == "Validate evidence contract")
+    assert "steps.collect.outcome != 'skipped'" in validate["if"]
+    monkeypatch.setenv("AUDIT_OUTPUT_DIR", str(tmp_path))
+    code = "\n".join(validate["run"].splitlines()[1:-1])
+    exec(compile(code, "portfolio-audit-validation", "exec"), {})
+    inventory_path = tmp_path / "portfolio-inventory.json"
+    inventory = json.loads(inventory_path.read_text(encoding="utf-8"))
+    inventory["meta"]["status"] = "COMPLETE"
+    inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
+    with pytest.raises(AssertionError):
+        exec(compile(code, "portfolio-audit-validation", "exec"), {})
