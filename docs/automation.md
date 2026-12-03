@@ -7,6 +7,41 @@
 - `self-governance.yml` runs the central policy tests.
 - `reusable-portfolio-gate.yml` is retired. It is not an executable workflow; the historical copy is `evidence/retired/reusable-portfolio-gate.yml`.
 
+## Audit evidence
+
+Run `python scripts/audit_portfolio.py --output-dir evidence/current` for a public
+inventory. The scheduled workflow collects into a fresh runner temporary
+directory identified by run ID and attempt, then uploads `portfolio-inventory.json`,
+`raw-github.json`, and `audit-summary.md`. Local `evidence/current/` output is
+gitignored. Historical snapshots remain available in `evidence/baseline/`.
+
+Collection status in `meta.status` is `COMPLETE`, `PARTIAL`, or `FAILED`. API
+errors retain their category, HTTP status and command exit code in `api_status`
+and the raw evidence. Only a successfully decoded list has an alert count,
+including a genuine zero. Literal secret-scanning credential values are omitted
+from evidence. Collection failures return a nonzero process exit code.
+
+Each repository's `codeql_coverage` binds analysis evidence to the sampled
+default branch SHA and ref. Its status is `SUCCESS`, `MISSING`, `FAILED`,
+`PENDING`, `PERMISSION`, `DISABLED`, `NOT_APPLICABLE`, or `ERROR`. The reason and
+supporting analyses, current workflow runs, default setup and API errors remain
+available for review. Current workflow failures, queued runs and stale analyses
+retain their respective outcomes.
+
+`current_analysis_count` and `successful_analysis_count` describe current
+commit analyses, with `null` for unavailable counts. `language_coverage` records
+detected, configured, analyzed and missing languages, with `COMPLETE`, `PARTIAL`, `MISSING`, `UNKNOWN`, or
+`NOT_APPLICABLE` status. Expected languages combine supported repository languages,
+GitHub Actions workflows and configured default-setup languages. Unidentified
+analysis languages retain their IDs for review. A Python-only analysis in a
+repository with workflows reports `PARTIAL`, with `actions` missing and overall
+coverage `MISSING`. Portfolio totals expose both current-analysis presence and
+language coverage. Collection completeness and CodeQL coverage have independent
+status fields.
+
+Self-governance analyzes Python and Actions through the existing workflow. The
+required `security CodeQL` check succeeds after both matrix jobs succeed.
+
 ## Authentication
 
 The project sync uses a hybrid, least-privilege model:

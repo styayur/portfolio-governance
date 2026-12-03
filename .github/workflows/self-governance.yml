@@ -10,10 +10,14 @@ permissions:
   contents: read
 
 jobs:
-  security:
-    name: security CodeQL
+  codeql:
+    name: CodeQL (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, actions]
     permissions:
       contents: read
       actions: read
@@ -22,15 +26,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Initialize independent Python analysis
+      - name: Initialize independent language analysis
         uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
         with:
-          languages: python
+          languages: ${{ matrix.language }}
           build-mode: none
       - name: Analyze governance scripts and publish scan evidence
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
         with:
-          category: governance-python
+          category: governance-${{ matrix.language }}
+  security:
+    name: security CodeQL
+    needs: codeql
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require every language analysis to succeed
+        env:
+          CODEQL_RESULT: ${{ needs.codeql.result }}
+        run: test "$CODEQL_RESULT" = success
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
