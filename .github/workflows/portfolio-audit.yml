@@ -22,12 +22,36 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Collect live GitHub portfolio evidence
+      - name: Read existing App installation permissions
+        id: app-permissions
         env:
-          GH_TOKEN: ${{ secrets.PORTFOLIO_PROJECT_TOKEN }}
+          PORTFOLIO_APP_CLIENT_ID: ${{ vars.PORTFOLIO_APP_CLIENT_ID }}
+          PORTFOLIO_APP_PRIVATE_KEY: ${{ secrets.PORTFOLIO_APP_PRIVATE_KEY }}
+        run: node scripts/audit_app_permissions.cjs
+      - name: Create audit token with granted read permissions
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.PORTFOLIO_APP_CLIENT_ID }}
+          private-key: ${{ secrets.PORTFOLIO_APP_PRIVATE_KEY }}
+          owner: styayur
+          permission-metadata: read
+          permission-actions: ${{ steps.app-permissions.outputs.actions }}
+          permission-administration: ${{ steps.app-permissions.outputs.administration }}
+          permission-contents: ${{ steps.app-permissions.outputs.contents }}
+          permission-discussions: ${{ steps.app-permissions.outputs.discussions }}
+          permission-issues: ${{ steps.app-permissions.outputs.issues }}
+          permission-pull-requests: ${{ steps.app-permissions.outputs.pull_requests }}
+          permission-secret-scanning-alerts: ${{ steps.app-permissions.outputs.secret_scanning_alerts }}
+          permission-security-events: ${{ steps.app-permissions.outputs.security_events }}
+          permission-vulnerability-alerts: ${{ steps.app-permissions.outputs.vulnerability_alerts }}
+      - name: Collect live GitHub portfolio evidence
+        id: collect
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: python3 scripts/audit_portfolio.py --output-dir "$AUDIT_OUTPUT_DIR"
       - name: Validate evidence contract
-        if: always()
+        if: ${{ always() && steps.collect.outcome != 'skipped' }}
         run: |
           python3 - <<'PY'
           import json
@@ -37,7 +61,8 @@ jobs:
           assert inv['meta']['repo_count'] == len(inv['repositories'])
           assert all(r['visibility'] == 'PUBLIC' and r['private'] is False for r in inv['repositories'])
           assert 'styayur/site' not in {r['full_name'] for r in inv['repositories']}
-          assert inv['meta']['status'] == 'COMPLETE', inv['meta']['error_counts']
+          assert inv['meta']['status'] in {'COMPLETE', 'PARTIAL', 'FAILED'}
+          assert (inv['meta']['status'] == 'COMPLETE') == (not inv['meta']['errors'])
           assert all(r['codeql_coverage']['commit_sha'] == r['default_branch_sha'] for r in inv['repositories'])
           PY
       - name: Publish audit summary

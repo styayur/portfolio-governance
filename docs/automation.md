@@ -20,6 +20,8 @@ errors retain their category, HTTP status and command exit code in `api_status`
 and the raw evidence. Only a successfully decoded list has an alert count,
 including a genuine zero. Literal secret-scanning credential values are omitted
 from evidence. Collection failures return a nonzero process exit code.
+The contract validation step accepts consistent partial evidence, while the
+failed collection step keeps the workflow failed.
 
 Each repository's `codeql_coverage` binds analysis evidence to the sampled
 default branch SHA and ref. Its status is `SUCCESS`, `MISSING`, `FAILED`,
@@ -39,10 +41,34 @@ coverage `MISSING`. Portfolio totals expose both current-analysis presence and
 language coverage. Collection completeness and CodeQL coverage have independent
 status fields.
 
-Self-governance analyzes Python and Actions through the existing workflow. The
-required `security CodeQL` check succeeds after both matrix jobs succeed.
+For unknown or incomplete language categories, the audit reads the existing
+current successful analysis with the `application/sarif+json` media type.
+Recognized CodeQL query packages establish the analyzed languages, including
+multiple languages within one analysis. `language_evidence` retains the analysis
+ID, SHA, ref, endpoint, package names and canonical JSON SHA-256 digest.
+Library packages and workflow language declarations cannot establish coverage.
+SARIF read failures retain their API error classification.
+
+Archived repositories have coverage `NOT_APPLICABLE` with reason
+`REPOSITORY_ARCHIVED`. Explicit disabled or archival-unavailable responses from
+security endpoints remain in raw evidence and `api_status`, and appear in
+`meta.expected_unavailable_endpoints`. Other failures, including permission
+errors and ambiguous 404 responses, still make collection `PARTIAL`. A missing
+workflow file is classified `ABSENT` only when a complete tree at the sampled
+default SHA confirms its absence.
+
+Self-governance analyzes Python, Actions and the JavaScript App permission helper
+through the existing workflow. The required `security CodeQL` check succeeds
+after every matrix job succeeds.
 
 ## Authentication
+
+The audit reads the existing App installation permissions, records them in
+`app-permissions.json`, and requests a token containing the granted audit
+permissions at read level. The helper uses the configured App client ID and
+private key. Missing read grants remain explicit in the artifact and API
+failures retain their classification. The installation's authorization controls
+which reads can succeed.
 
 The project sync uses a hybrid, least-privilege model:
 

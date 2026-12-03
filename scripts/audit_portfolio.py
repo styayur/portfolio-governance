@@ -5,6 +5,7 @@ import argparse
 import base64
 from collections import Counter
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -33,6 +34,14 @@ REPOSITORY_LANGUAGES = {
     "JavaScript": "javascript-typescript", "TypeScript": "javascript-typescript",
     "Python": "python", "Ruby": "ruby", "Rust": "rust", "Swift": "swift",
 }
+ARCHIVED_SECURITY_ENDPOINTS = {
+    "dependabot", "secret_scanning", "code_scanning",
+    "codeql_default_setup", "codeql_analyses",
+}
+SARIF_QUERY_LANGUAGES = {
+    f"codeql/{language}-queries": LANGUAGE_ALIASES.get(language, language)
+    for language in ("actions", "cpp", "csharp", "go", "java", "javascript", "python", "ruby", "rust", "swift")
+}
 
 
 def api_error(message, category, exit_code=None, http_status=None):
@@ -58,6 +67,10 @@ def classify_error(message, http_status=None):
         return "RATE_LIMIT"
     if http_status == 401 or "bad credentials" in text or "gh auth login" in text:
         return "AUTHENTICATION"
+    if http_status and http_status >= 500:
+        return "SERVICE"
+    if http_status == 403 and "not available for archived repositories" in text:
+        return "NOT_APPLICABLE"
     if any(phrase in text for phrase in (
         "code scanning is not enabled", "code scanning is disabled",
         "secret scanning is not enabled", "secret scanning is disabled",
@@ -71,8 +84,6 @@ def classify_error(message, http_status=None):
         return "PERMISSION"
     if http_status == 404:
         return "NOT_FOUND"
-    if http_status and http_status >= 500:
-        return "SERVICE"
     return "API" if http_status else "TRANSPORT"
 
 
@@ -226,10 +237,53 @@ def analysis_language(analysis):
         language = analysis["category"].removeprefix("governance-")
     if not isinstance(language, str):
         return None
-    return LANGUAGE_ALIASES.get(language, language)
+    normalized = LANGUAGE_ALIASES.get(language, language)
+    return normalized if normalized in SARIF_QUERY_LANGUAGES.values() else None
 
 
-def codeql_coverage(sha, branch, evidence):
+def sarif_language_evidence(sarif, analysis, repository):
+    """Summarize the existing analysis SARIF without retaining source or findings."""
+    if is_error(sarif):
+        return sarif
+    if not isinstance(sarif, dict) or sarif.get("version") != "2.1.0" or not isinstance(
+        sarif.get("runs"), list,
+    ) or not sarif["runs"]:
+        return api_error("Expected SARIF 2.1.0 analysis runs", "INVALID_RESPONSE")
+    packages = set()
+    for run in sarif["runs"]:
+        if not has_fields(run, {"tool": dict}) or not has_fields(run["tool"], {"driver": dict}):
+            return api_error("Invalid SARIF tool", "INVALID_RESPONSE")
+        if run["tool"]["driver"].get("name") != "CodeQL":
+            return api_error("Expected CodeQL SARIF", "INVALID_RESPONSE")
+        provenance = run.get("versionControlProvenance", [])
+        if not isinstance(provenance, list) or any(not isinstance(item, dict) for item in provenance):
+            return api_error("Invalid SARIF provenance", "INVALID_RESPONSE")
+        for item in provenance:
+            # The analysis endpoint binds this response to the verified ID/SHA/ref.
+            # Optional SARIF provenance must agree whenever it supplies a field.
+            if any(key in item and item[key] != expected for key, expected in {
+                "revisionId": analysis["commit_sha"], "branch": analysis["ref"],
+                "repositoryUri": f"https://github.com/{repository}",
+            }.items()):
+                return api_error("SARIF provenance does not match the requested analysis", "INVALID_RESPONSE")
+        extensions = run["tool"].get("extensions", [])
+        if not isinstance(extensions, list) or any(not has_fields(item, {"name": str}) for item in extensions):
+            return api_error("Invalid SARIF query packages", "INVALID_RESPONSE")
+        packages.update(item["name"] for item in extensions if item["name"] in SARIF_QUERY_LANGUAGES)
+    return {
+        "analysis_id": analysis["id"], "commit_sha": analysis["commit_sha"], "ref": analysis["ref"],
+        "source": "sarif_query_packages",
+        "endpoint": endpoint(repository, f"/code-scanning/analyses/{analysis['id']}"),
+        "media_type": "application/sarif+json",
+        "packages": sorted(packages),
+        "languages": sorted({SARIF_QUERY_LANGUAGES[package] for package in packages}),
+        "sha256": hashlib.sha256(
+            json.dumps(sarif, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        ).hexdigest(),
+    }
+
+
+def codeql_coverage(sha, branch, evidence, *, archived=False):
     ref = f"refs/heads/{branch}"
     analyses = evidence["codeql_analyses"]
     setup = evidence["codeql_default_setup"]
@@ -237,11 +291,14 @@ def codeql_coverage(sha, branch, evidence):
     runs = evidence["codeql_runs"]
     sources = evidence["workflow_sources"]
     languages = evidence["repository_languages"]
+    sarif = evidence.get("codeql_sarif", {})
     errors = {
         key: value for key, value in {
             "branch": evidence["branch"], "codeql_analyses": analyses, "codeql_default_setup": setup,
             "workflows": workflows, "codeql_runs": runs, "actions_permissions": evidence["actions_permissions"],
             "repository_languages": languages,
+            "workflow_tree": evidence.get("workflow_tree", {}),
+            **{f"codeql_sarif/{identifier}": value for identifier, value in sarif.items()},
             **sources,
         }.items() if is_error(value)
     }
@@ -261,7 +318,7 @@ def codeql_coverage(sha, branch, evidence):
     analysis_paths = {row.get("analysis_key", "").split(":", 1)[0] for row in history}
     codeql_workflows = [
         workflow for workflow in workflows.get("workflows", [])
-        if (
+        if sources.get(workflow.get("path"), {}).get("status") != "ABSENT" and (
             "codeql" in f"{workflow.get('name')} {workflow.get('path')}".casefold()
             or workflow.get("path") in analysis_paths
             or sources.get(workflow.get("path"), {}).get("uses_codeql") is True
@@ -293,20 +350,41 @@ def codeql_coverage(sha, branch, evidence):
     if any(
         workflow["path"].startswith(".github/workflows/")
         and workflow["state"] != "deleted"
+        and sources.get(workflow["path"], {}).get("status") != "ABSENT"
         for workflow in workflows.get("workflows", [])
     ):
         detected_languages.add("actions")
     expected_languages = sorted(set(configured_languages) | detected_languages)
+    language_evidence = [
+        sarif[str(analysis["id"])] for analysis in current
+        if not analysis["error"] and str(analysis["id"]) in sarif
+        and not is_error(sarif[str(analysis["id"])])
+    ]
+    languages_by_id = {}
+    for analysis in current:
+        observed = {analysis_language(analysis)} - {None}
+        record = sarif.get(str(analysis["id"]))
+        if record and not is_error(record):
+            if (record.get("analysis_id"), record.get("commit_sha"), record.get("ref")) != (
+                analysis["id"], sha, ref,
+            ):
+                errors[f"codeql_sarif/{analysis['id']}"] = api_error(
+                    "SARIF evidence is not bound to the current analysis", "INVALID_RESPONSE",
+                )
+            elif record["languages"]:
+                observed = set(record["languages"])
+        languages_by_id[analysis["id"]] = observed
     observed_languages = {
-        analysis_language(analysis) for analysis in current if not analysis["error"]
-    } - {None}
+        language for analysis in current if not analysis["error"]
+        for language in languages_by_id[analysis["id"]]
+    }
     missing_languages = sorted(set(expected_languages) - observed_languages)
-    unidentified = [analysis["id"] for analysis in current if analysis_language(analysis) is None]
+    unidentified = [analysis["id"] for analysis in current if not languages_by_id[analysis["id"]]]
     language_status = "COMPLETE"
     if missing_languages:
         language_status = "PARTIAL" if observed_languages else "MISSING"
     analysis_count_known = bool(sha) and "codeql_analyses" not in errors
-    if unidentified or not analysis_count_known or any(
+    if unidentified or not analysis_count_known or any(key.startswith("codeql_sarif/") for key in errors) or any(
         key in errors for key in ("branch", "repository_languages", "workflows", "codeql_default_setup")
     ):
         language_status = "UNKNOWN"
@@ -324,6 +402,7 @@ def codeql_coverage(sha, branch, evidence):
             "missing": missing_languages, "unidentified_analysis_ids": unidentified,
         },
         "analyses": current, "workflow_runs": current_runs,
+        "language_evidence": language_evidence,
         "default_setup": setup, "errors": errors,
     }
     failed_runs = [
@@ -331,7 +410,10 @@ def codeql_coverage(sha, branch, evidence):
             "failure", "cancelled", "timed_out", "action_required", "startup_failure", "stale",
         }
     ]
-    if not sha:
+    if archived:
+        result.update(status="NOT_APPLICABLE", reason="REPOSITORY_ARCHIVED")
+        result["language_coverage"]["status"] = "NOT_APPLICABLE"
+    elif not sha:
         status = "PERMISSION" if evidence["branch"].get("_category") in {
             "PERMISSION", "AUTHENTICATION",
         } else "ERROR"
@@ -374,6 +456,26 @@ def codeql_coverage(sha, branch, evidence):
     elif current and not unidentified:
         result.update(status="SUCCESS", reason="CURRENT_COMMIT_ANALYSES_SUCCEEDED")
     return result
+
+
+def collect_sarif_languages(repository, sha, branch, evidence):
+    archived = repository.get("archived") is True
+    coverage = codeql_coverage(sha, branch, evidence, archived=archived)
+    evidence["codeql_sarif"] = {}
+    if archived or not coverage["current_analysis_count"]:
+        return
+    # Read each existing current successful analysis at most once. Workflow
+    # declarations alone cannot establish that its languages were analyzed.
+    for analysis in coverage["analyses"]:
+        if analysis["error"] or str(analysis["id"]) in evidence["codeql_sarif"] or (
+            analysis_language(analysis) and not coverage["missing_languages"]
+        ):
+            continue
+        route = endpoint(repository["full_name"], f"/code-scanning/analyses/{analysis['id']}")
+        sarif = gh_json([route, "-H", "Accept: application/sarif+json"])
+        evidence["codeql_sarif"][str(analysis["id"])] = sarif_language_evidence(
+            sarif, analysis, repository["full_name"],
+        )
 
 
 def audit_repository(repository):
@@ -454,11 +556,31 @@ def audit_repository(repository):
             files[path] = api_error("Missing file metadata", "INVALID_RESPONSE")
     evidence["files"] = files
     sources = {}
+    workflow_tree_paths = None
     for workflow in workflows.get("workflows", []):
         path = workflow["path"]
         if not path.startswith(".github/workflows/") or workflow["state"] != "active" or not sha:
             continue
         source = gh_json([endpoint(name, f"/contents/{path}?{urlencode({'ref': sha})}")])
+        if is_error(source) and source["_category"] == "NOT_FOUND":
+            # Actions can retain active registrations for files removed from the
+            # default branch. Only a complete tree at the sampled SHA proves absence.
+            if "workflow_tree" not in evidence:
+                tree = read("workflow_tree", f"/git/trees/{sha}?recursive=1",
+                            required={"tree": list, "truncated": bool})
+                if not is_error(tree):
+                    if tree["truncated"]:
+                        evidence["workflow_tree"] = api_error("Truncated workflow tree", "INCOMPLETE_RESPONSE")
+                    elif any(not has_fields(entry, {"path": str, "type": str}) for entry in tree["tree"]):
+                        evidence["workflow_tree"] = api_error("Invalid workflow tree", "INVALID_RESPONSE")
+                    else:
+                        workflow_tree_paths = {entry["path"] for entry in tree["tree"]}
+            if workflow_tree_paths is not None and path not in workflow_tree_paths:
+                sources[path] = {
+                    "status": "ABSENT", "reason": "WORKFLOW_NOT_IN_DEFAULT_COMMIT",
+                    "commit_sha": sha, "api_error": source,
+                }
+                continue
         if is_error(source):
             sources[path] = source
             continue
@@ -470,6 +592,7 @@ def audit_repository(repository):
         except (KeyError, ValueError, TypeError, UnicodeError):
             sources[path] = api_error("Invalid workflow source", "INVALID_RESPONSE")
     evidence["workflow_sources"] = sources
+    collect_sarif_languages(repository, sha, branch, evidence)
     gql = gh_graphql("""
       query($owner:String!,$name:String!) {
         repository(owner:$owner,name:$name) {
@@ -518,7 +641,9 @@ def audit_repository(repository):
             "health_percentage": community.get("health_percentage"), "files": community.get("files"),
         } if not is_error(community) else {"status": "unknown"},
         "discussion_state": {} if is_error(gql) else gql["data"]["repository"],
-        "codeql_coverage": codeql_coverage(sha, branch, evidence),
+        "codeql_coverage": codeql_coverage(
+            sha, branch, evidence, archived=repository.get("archived") is True,
+        ),
     })
     for path, data in files.items():
         if not is_error(data):
@@ -531,10 +656,18 @@ def audit_repository(repository):
     for key, value in {**evidence, **files, **sources}.items():
         if is_error(value):
             item["api_status"][key] = count_or_error(value)
+        elif isinstance(value, dict) and value.get("status") == "ABSENT":
+            item["api_status"][key] = {
+                "status": "ABSENT", "reason": value["reason"], "commit_sha": value["commit_sha"],
+            }
         else:
             item["api_status"][key] = {"status": "OK"}
     for key, error in item["codeql_coverage"]["errors"].items():
         item["api_status"][key] = count_or_error(error)
+    for key in ARCHIVED_SECURITY_ENDPOINTS:
+        status = item["api_status"][key]
+        if item["archived"] is True and status.get("error_category") in {"DISABLED", "NOT_APPLICABLE"}:
+            status.update(expected_unavailable=True, reason="REPOSITORY_ARCHIVED")
     return item, evidence
 
 
@@ -550,6 +683,7 @@ def collect_inventory():
         or not isinstance(repository.get("name"), str)
         or not isinstance(repository.get("full_name"), str)
         or not isinstance(repository.get("private"), bool)
+        or not isinstance(repository.get("archived"), bool)
         or not isinstance(repository.get("visibility"), str)
         for repository in repositories
     ):
@@ -568,6 +702,8 @@ def collect_inventory():
                     continue
                 if key == "protection" and item["branch_protection"] == "absent":
                     continue
+                if status.get("expected_unavailable") is True:
+                    continue
                 errors.append({"repository": repository["full_name"], "endpoint": key, **status})
             print(f"audited {repository['full_name']}", flush=True)
     meta = {
@@ -578,6 +714,11 @@ def collect_inventory():
         "enumeration": count_or_error(repositories),
         "errors": errors,
         "error_counts": dict(sorted(Counter(error["error_category"] for error in errors).items())),
+        "expected_unavailable_endpoints": [
+            {"repository": item["full_name"], "endpoint": key, **status}
+            for item in inventory for key, status in item["api_status"].items()
+            if status.get("expected_unavailable") is True
+        ],
         "codeql_coverage_counts": dict(sorted(Counter(
             item["codeql_coverage"]["status"] for item in inventory
         ).items())),
@@ -627,6 +768,12 @@ def write_evidence(output, inventory, raw):
         lines.append(
             f"- {error.get('repository', OWNER)} `{error['endpoint']}` "
             f"`{error['error_category']}` HTTP `{error['http_status']}`"
+        )
+    lines.extend(["", "Expected unavailable endpoints", ""])
+    for endpoint_status in meta["expected_unavailable_endpoints"]:
+        lines.append(
+            f"- {endpoint_status['repository']} `{endpoint_status['endpoint']}` "
+            f"`{endpoint_status['error_category']}` `{endpoint_status['reason']}`"
         )
     (output / "audit-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
