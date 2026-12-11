@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "policy": "One repository, one long-lived branch: main",
+  "thresholds_days": {
+    "link_notice": 1,
+    "observe": 7,
+    "justify": 14,
+    "mandatory_review": 30
+  },
+  "threshold_note": "Thresholds only escalate review flags. No automated deletion exists or may be added.",
+  "exceptions": [
+    {
+      "repository": "styayur/Jielliuq",
+      "branch": "gh-pages",
+      "kind": "DEPLOYMENT",
+      "reason": "Verified GitHub Pages source branch",
+      "end_condition": "Pages publish source is migrated to main in a separately authorized deployment change"
+    },
+    {
+      "repository": "styayur/gitpad-plus",
+      "branch": "codex/gitpad-maui11-qualification-20261125",
+      "kind": "OPEN_PR",
+      "reason": "Draft PR #28 qualification branch",
+      "end_condition": "PR #28 merged or closed"
+    },
+    {
+      "repository": "styayur/gitpad-plus",
+      "branch": "codex/gitpad-maui11-lock-refresh-20261125",
+      "kind": "ACTIVE_WORK",
+      "reason": "MAUI 11 lock-refresh candidate without a pull request yet",
+      "end_condition": "Draft PR opened and merged, or branch closed and archived offline"
+    },
+    {
+      "repository": "styayur/portfolio-governance",
+      "branch": "codex/evaluator-hardening-reviewed-20261112",
+      "kind": "ACTIVE_WORK",
+      "reason": "Reviewed evaluator/CI provenance hardening, never opened as a pull request",
+      "end_condition": "Draft PR opened and merged, or branch closed and archived offline"
+    },
+    {
+      "repository": "styayur/rhizomaybor",
+      "branch": "dependabot/npm_and_yarn/dompurify-3.5.1",
+      "kind": "OPEN_PR",
+      "reason": "Open dependabot pull request #51",
+      "end_condition": "PR #51 merged or closed"
+    },
+    {
+      "repository": "styayur/site",
+      "branch": "dependabot/npm_and_yarn/minimatch-11.0.10",
+      "kind": "OPEN_PR",
+      "reason": "Open dependabot pull request #53 on the private site repository",
+      "end_condition": "PR #53 merged or closed"
+    },
+    {
+      "repository": "styayur/vextessera",
+      "branch": "dependabot/npm_and_yarn/minimatch-11.0.10",
+      "kind": "OPEN_PR",
+      "reason": "Open dependabot pull request #88",
+      "end_condition": "PR #88 merged or closed"
+    },
+    {
+      "repository": "styayur/Skimmer-Scraper",
+      "branch": "codex/default-framebuffer-depth-67a5687",
+      "kind": "PRODUCT_FIX",
+      "reason": "Unique depth-buffer fix still absent from main; reviewed in Phase B2-B (VALID_FIX_REQUIRED)",
+      "end_condition": "Fix implemented through a reviewed Draft PR, or explicitly superseded, then archived offline"
+    }
+  ]
+}
