@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "repositories": {
+    "styayur/OPin": {
+      "name": "Open Opportunity Index",
+      "lifecycle": "ACTIVE",
+      "defaultBranch": "main",
+      "stack": [
+        "Python",
+        "uv",
+        "static GitHub Pages"
+      ],
+      "requiredChecks": [
+        "tests",
+        "site"
+      ],
+      "rulesetId": 29589431,
+      "productionUrl": "https://styayur.github.io/OPin/",
+      "productionSource": "main:/docs",
+      "privateAdvisories": "https://github.com/styayur/OPin/security/advisories/new",
+      "admissionPullRequest": "https://github.com/styayur/OPin/pull/1"
+    }
+  }
+}

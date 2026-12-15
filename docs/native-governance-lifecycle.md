@@ -39,3 +39,11 @@ Deferral does not change Required Checks for new pull requests. A known failed
 check and an in-progress check keep their recorded states. This limited
 closeout does not dispatch historical CI, automatically fix vulnerabilities, or
 automatically archive repositories.
+
+
+## New public repositories
+
+GitHub provides live repository discovery for portfolio audit and Project sync.
+Review default-branch CI, branch protection, security scanning, private disclosure
+and production source during admission. Record the repository-specific production
+and policy links in [repository admissions](../policy/repository-admissions.json).
