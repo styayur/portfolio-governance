@@ -6,6 +6,8 @@ import json, os, subprocess, time
 from datetime import date
 from pathlib import Path
 
+from audit_portfolio import OWNER, gh_json, is_error, public_repository
+
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ID = os.environ.get('PORTFOLIO_PROJECT_ID', 'PVT_kwHOE1hmpc4BoN2B')
 OUT = ROOT / 'evidence/baseline/portfolio-project-sync.json'
@@ -106,14 +108,21 @@ def main():
         content = item.get('content') or {}
         if content.get('url'):
             existing[content['url']] = item
-    public = {r['full_name'] for r in json.loads((ROOT / 'evidence/baseline/portfolio-inventory.json').read_text())['repositories']}
+    repositories = gh_json([f'users/{OWNER}/repos?type=owner&per_page=100'], paginate=True)
+    if is_error(repositories) or not isinstance(repositories, list):
+        raise RuntimeError('Cannot read live public repositories for Project sync')
+    public = {
+        repo['full_name'].casefold()
+        for repo in repositories
+        if public_repository(repo) and repo.get('archived') is False
+    }
     added = []
     for issue in search_open():
         url = issue.get('html_url')
         if not url or url in existing:
             continue
         repo = issue.get('repository_url', '').split('/repos/')[-1]
-        if repo not in public:
+        if repo.casefold() not in public:
             continue
         node_id = issue.get('node_id')
         if not node_id:
