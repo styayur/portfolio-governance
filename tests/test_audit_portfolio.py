@@ -982,3 +982,35 @@ def test_valid_partial_evidence_passes_schema_validation_while_collection_fails(
     inventory_path.write_text(json.dumps(inventory), encoding="utf-8")
     with pytest.raises(AssertionError):
         exec(compile(code, "portfolio-audit-validation", "exec"), {})
+
+
+def test_pr_follow_up_preserves_drafts_and_flags_stale_records():
+    now = audit.datetime(2026, 12, 16, tzinfo=audit.timezone.utc)
+
+    def pr(n, date, head=HEAD):
+        return {"number": n, "head": {"sha": head}, "draft": True, "created_at": date}
+
+    raw = {"a": {"pulls": [pr(1, "2026-12-02T00:00:00Z"), pr(2, "2026-12-15T00:00:00Z"),
+                            pr(3, "2026-11-16T00:00:00Z"), pr(4, "2026-12-01T00:00:00Z", OLD_HEAD),
+                            pr(5, "2026-12-02T00:00:00Z"), pr(6, "invalid")]},
+           "b": {"pulls": {"_error": "forbidden"}}}
+    note = dict(head=HEAD, reason="value", blocker="CI", resume="green", next="test", evidence="url")
+    records = {"a#1": {**note, "resume": " "}, "a#3": note, "a#4": note, "a#5": note}
+    rows = audit.pr_follow_up(raw, records, {"justify": 14, "mandatory_review": 30}, now)
+    assert [r["flag"] for r in rows] == [
+        "JUSTIFY", "UNTRACKED", "MANDATORY_REVIEW", "HEAD_CHANGED", "DOCUMENTED",
+        "UNAVAILABLE", "UNAVAILABLE",
+    ]
+    assert rows[0]["draft"] and rows[0]["missing"] == ["resume"]
+    assert rows[3]["record"] is None
+    assert rows[4]["record"] == note
+
+
+def test_retention_notes_are_public_and_bound_to_commits():
+    notes = json.loads((ROOT / "policy/pr-retention.json").read_text(encoding="utf-8"))
+    for key, note in notes.items():
+        repo, number = key.split("#")
+        assert repo.startswith("styayur/") and repo != audit.EXCLUDED_REPOSITORY and number.isdigit()
+        assert audit.re.fullmatch("[0-9a-f]{40}", note["head"])
+        assert note["evidence"].startswith(f"https://github.com/{repo}/")
+        assert all(note[k].strip() for k in ("reason", "blocker", "resume", "next"))

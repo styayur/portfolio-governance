@@ -60,3 +60,26 @@ a SHA-256 manifest with `scripts/governance_evidence.py`. Store a second
 verified copy on a separately controlled local volume or approved backup.
 Restore a copy to an empty directory and verify its manifest before relying on
 it. Keep private repository details on authorized storage.
+
+## Open pull requests
+
+The weekly Portfolio audit uses its paginated public PR inventory, including
+drafts and bot updates. Download pr-follow-up.json from the workflow artifact
+and review the flag counts in the job summary.
+
+For each long-running PR, add a record to policy/pr-retention.json keyed by
+styayur/repository#number. Record the full head SHA, reason to keep the change,
+specific blocker, observable resume condition, next action and evidence URL
+in that public repository. Keep private data out of these notes. Remove resolved
+records during review. The report includes only open PRs.
+
+Use the branch policy thresholds against PR creation time. Untracked items
+need justification at 14 days. At 30 days review even documented work.
+A changed head invalidates the previous note immediately. Recheck the diff
+and current CI before renewing it. Unavailable API data is reported separately.
+A documented note never certifies CI, human acceptance or deployment authority.
+
+Keep failed experiments reachable. Before closing an overlapping PR, verify
+ancestry or compare the affected files and link the surviving evidence.
+Check the actual base, rulesets, CodeQL configurations and Pages source before
+merging. A neutral scan with missing configurations requires investigation.

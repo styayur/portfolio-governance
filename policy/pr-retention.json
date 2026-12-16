@@ -1,0 +1,443 @@
+{
+  "styayur/Jielliuq#10": {
+    "category": "ACTIVE",
+    "reason": "保留运动求解、覆盖探针及冻结失败证据",
+    "blocker": "内核复测不能代替 Skimmer 控制器与安装客户端验收",
+    "resume": "同包、同轨迹和真实客户端通过",
+    "next": "回放 #96、核验五航向、状态等值与原 p95 阈值",
+    "head": "bd5e2acda08452c635a0095d88233fcc51474dc2",
+    "evidence": "https://github.com/styayur/Jielliuq/pull/10"
+  },
+  "styayur/Jielliuq#8": {
+    "category": "BLOCKED",
+    "reason": "更新 npm 依赖",
+    "blocker": "打包产物不匹配冻结的 0.6.0-alpha.1 SHA-256",
+    "resume": "查清字节变化并验证原有冻结样本",
+    "next": "分离构建链变化，禁止改写历史校验和",
+    "head": "cdfd2249e377e4565ff14860a10642932cb990f7",
+    "evidence": "https://github.com/styayur/Jielliuq/actions/runs/49435733029/job/152172068469"
+  },
+  "styayur/Nickspeare#46": {
+    "category": "BLOCKED",
+    "reason": "更新 setup-node 和两个发布工作流",
+    "blocker": "缺 CodeQL 配置且 main/docs 是 Pages 来源",
+    "resume": "补齐扫描并核实部署范围",
+    "next": "更新基线后复测浏览器、扩展及 Python 矩阵",
+    "head": "7d72a874650987182f5e432d35ec9594305b4f54",
+    "evidence": "https://github.com/styayur/Nickspeare/pull/46"
+  },
+  "styayur/OPin#2": {
+    "category": "BLOCKED",
+    "reason": "放宽 HTTPX 约束至 0.29",
+    "blocker": "0.x 次版本、落后于主线并缺扫描",
+    "resume": "双版本网络客户端回归及扫描通过",
+    "next": "复核超时、代理和错误处理，确认 Pages 范围",
+    "head": "95e328939ebbbdf93db76c9059a566b03dae0a29",
+    "evidence": "https://github.com/styayur/OPin/pull/2"
+  },
+  "styayur/Skimmer-Scraper#115": {
+    "category": "RESEARCH",
+    "reason": "保留有限街区、780M 实测、历史 ZIP 与失败记录",
+    "blocker": "基于已关闭 #114，578 项变更未在当前 main 找到相同内容",
+    "resume": "持久归档及校验清单逐项复核",
+    "next": "保留原分支和底层引用，核验样本、安装包与复现脚本",
+    "head": "ed89a565a5c9f4118488bbf12eaa969c02e0e9d1",
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/115"
+  },
+  "styayur/Skimmer-Scraper#118": {
+    "category": "BLOCKED",
+    "reason": "同步两份工作流中的 CodeQL 4.39.6",
+    "blocker": "PR 事件跳过完整 GLib 扫描，缺四项配置",
+    "resume": "四语言独立扫描和所有必需任务通过",
+    "next": "核验手动运行 49836246178 和 Chromium 十个分片",
+    "head": "8ff9b7aee4a8a5a74ee4ae3f2c55c6b405f48b04",
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/118"
+  },
+  "styayur/Skimmer-Scraper#119": {
+    "category": "BLOCKED",
+    "reason": "评估三维、字体及构建链更新",
+    "blocker": "依赖许可清单过期，跨仓与十个分片失败",
+    "resume": "在 v0.16.0 基线上清单与浏览器验证通过",
+    "next": "重新生成声明，再验发布字节与飞行记录",
+    "head": "3d725e9ef7e35e6ca5a5368fd54e60eba2c115a0",
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/actions/runs/49816926177/job/153488594612"
+  },
+  "styayur/Skimmer-Scraper#121": {
+    "category": "RESEARCH",
+    "reason": "保留跨世界玩法和 Lab 实验",
+    "blocker": "基于旧版，35 个双边改动路径，v0.16.0 已有九世界与触控",
+    "resume": "在稳定版上按功能增量迁移且三仓联合回放通过",
+    "next": "仅移植缺失的环门、金弧分流与天空生物，保留碰撞失败样本",
+    "head": "60bb8a0366fa4685911db4e665a35b777b5b5797",
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/121"
+  },
+  "styayur/V2Wpro#18": {
+    "category": "ACTIVE",
+    "reason": "保留流式世界、五种生成策略及失败样本",
+    "blocker": "0.7 RC 与 Skimmer 当前打包版本需逐项比对",
+    "resume": "双种子、接缝复现及主机联测通过",
+    "next": "比较 2c20e96 与 RC 的库身份并重放 16838",
+    "head": "026a924bce9fa4560ad7454dbaa5f6091351c9d9",
+    "evidence": "https://github.com/styayur/V2Wpro/pull/18"
+  },
+  "styayur/calligra#99": {
+    "category": "BLOCKED",
+    "reason": "更新 Web 生产和构建依赖",
+    "blocker": "API 的许可覆盖断言、Web 生成声明及原生打包失败",
+    "resume": "生产依赖与许可清单逐项一致",
+    "next": "重生成规范声明并重跑 API、Web、Android、Windows",
+    "head": "c662fe2a675d26e09ca464950ff348f3cee63668",
+    "evidence": "https://github.com/styayur/calligra/actions/runs/49563339217/job/152608780361"
+  },
+  "styayur/codeforge-engine#89": {
+    "category": "ACTIVE",
+    "reason": "继续 Genesis G1 权限、MCP、取消和供应链整改",
+    "blocker": "外部客户端条件 3 缺 diagnostics_run，八场景未齐，未观测用户中断",
+    "resume": "有真实外部调用记录、中断和平台证据",
+    "next": "补实测并分开验证桌面安装、启动和交互，保持现有发行不变",
+    "head": "d9576f66000661446948c7c975e9fbe6dd0346d4",
+    "evidence": "https://github.com/styayur/codeforge-engine/pull/89"
+  },
+  "styayur/codeforge-engine#90": {
+    "category": "BLOCKED",
+    "reason": "评估 Rust 工具链依赖",
+    "blocker": "多包要求 Rust 1.92，违反 1.90 MSRV，Tauri 前后端错配",
+    "resume": "保持 1.90 编译及原生绑定回归",
+    "next": "拆出兼容子集，与 #93 联测并保留 GLib 回补验证",
+    "head": "02d17c3a5632d4329a5335e5dbe75fd15eb5d8af",
+    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49435794956/job/152172284337"
+  },
+  "styayur/codeforge-engine#91": {
+    "category": "BLOCKED",
+    "reason": "更新发布 Action 至 3.0.5",
+    "blocker": "默认 CodeQL 缺 7 个配置，Genesis 也改动发布流程",
+    "resume": "稳定分支扫描齐全且无新问题",
+    "next": "独立验证发布配置，不触发标签构建",
+    "head": "fc7fe620f19d05e9df5fbfbe63a907f130807e95",
+    "evidence": "https://github.com/styayur/codeforge-engine/pull/91"
+  },
+  "styayur/codeforge-engine#92": {
+    "category": "BLOCKED",
+    "reason": "更新 Rust 工具链安装 Action，保留显式 1.90.0",
+    "blocker": "默认 CodeQL 缺 7 个配置，Genesis 已引用同一提交",
+    "resume": "稳定分支完整扫描、MSRV 通过",
+    "next": "核对安装器提交与工具链参数，避免在 G1 重复修改",
+    "head": "41f4209574cbe6e4178db30f2b333eb1d480b091",
+    "evidence": "https://github.com/styayur/codeforge-engine/pull/92"
+  },
+  "styayur/codeforge-engine#93": {
+    "category": "BLOCKED",
+    "reason": "评估桌面依赖",
+    "blocker": "JS API 2.13 和 dialog 2.9 与 Rust 2.12 和 2.8 错配",
+    "resume": "双方版本匹配并满足 MSRV",
+    "next": "与 #90 分组验证，分别跑 Windows 和 Linux",
+    "head": "9e7992992c9ed32700f0023506753d7946ce604f",
+    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49436587168/job/152175020841"
+  },
+  "styayur/codex-mode-switcher#18": {
+    "category": "BLOCKED",
+    "reason": "固定 checkout 4.4.0",
+    "blocker": "CodeQL 缺 Actions、C# 和 Python 三个配置",
+    "resume": "补齐当前提交扫描",
+    "next": "复核 Windows Pester 和扫描后合并",
+    "head": "5e85b06b958e18c99f3c2d248d0d69eb619613f2",
+    "evidence": "https://github.com/styayur/codex-mode-switcher/pull/18"
+  },
+  "styayur/fitimart#54": {
+    "category": "DEFERRED",
+    "reason": "修复 minimatch 并分离构建、发布权限",
+    "blocker": "main 推送会部署 Pages，另有合并后调度器",
+    "resume": "授权部署并复核默认分支 SHA",
+    "next": "保留 d954ddb 的锁文件，按发布窗口处理",
+    "head": "d954ddb955b82265d9a11449ac033d192b921729",
+    "evidence": "https://github.com/styayur/fitimart/pull/54"
+  },
+  "styayur/fitimart#55": {
+    "category": "BLOCKED",
+    "reason": "更新 release action 至 3.0.5",
+    "blocker": "#54 将移除该调用，当前主线尚未移除且合并会部署",
+    "resume": "#54 落地后确认不再引用",
+    "next": "届时关闭，若 #54 放弃则重新验证补丁",
+    "head": "145fcaf93c97fc2adb8a266f0b53402a48188328",
+    "evidence": "https://github.com/styayur/fitimart/pull/55"
+  },
+  "styayur/gitpad-plus#28": {
+    "category": "BLOCKED",
+    "reason": "保留 .NET 11 与 MAUI 11 迁移验证",
+    "blocker": "六处冲突，基于 alpha.2 的证据未覆盖 alpha.3，缺真机 ARM64 和 Windows 10",
+    "resume": "新基线升级、签名与真实平台验证齐全",
+    "next": "以 alpha.3 的启动、Bridge 和移动布局为准迁移 SDK，重建锁图",
+    "head": "c483f1cebd8283ef7b71159da395ff05ded4ac14",
+    "evidence": "https://github.com/styayur/gitpad-plus/pull/28"
+  },
+  "styayur/glyphibe#60": {
+    "category": "BLOCKED",
+    "reason": "评估 Rust 依赖图",
+    "blocker": "rmcp-macros 3.15.0 与当前 rmcp 接口不符，另有许可及打包失败",
+    "resume": "MCP 编译、三平台和原生许可全部通过",
+    "next": "拆分宏与运行库并核实 GLib、Tauri 和库存变化",
+    "head": "b87fc02958b00c7f8afc1ee241701440bf2beddf",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49819140406/job/153496426326"
+  },
+  "styayur/glyphibe#61": {
+    "category": "BLOCKED",
+    "reason": "独立更新 android_system_properties",
+    "blocker": "Cargo.lock 对应的许可库存过期，macOS 未完成",
+    "resume": "库存核对并跑完矩阵",
+    "next": "先独立更新清单，#60 移除该包不等于已覆盖",
+    "head": "d58eb3585040cee2dcfaaac01df7e71fe479c468",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49817998946/job/153492388289"
+  },
+  "styayur/glyphibe#62": {
+    "category": "BLOCKED",
+    "reason": "独立更新 chrono",
+    "blocker": "Cargo.lock 对应的许可库存过期，macOS 未完成",
+    "resume": "库存与全平台 CI 通过",
+    "next": "单独核对日期行为和声明，勿假设 #60 已覆盖",
+    "head": "e84b20b9ceaca403357cace4ecadf15e69e2b188",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49818002445/job/153492402721"
+  },
+  "styayur/glyphibe#63": {
+    "category": "BLOCKED",
+    "reason": "更新五处 setup-node 引用",
+    "blocker": "CodeQL 缺四个默认配置",
+    "resume": "当前 HEAD 的配置齐全",
+    "next": "复核前端、扩展、Rust、Windows 与扫描结果",
+    "head": "0f9c8f992b2b55e911437f809778b5ab28d08a61",
+    "evidence": "https://github.com/styayur/glyphibe/pull/63"
+  },
+  "styayur/glyphibe#64": {
+    "category": "BLOCKED",
+    "reason": "复核桌面依赖升级",
+    "blocker": "许可库存过期，Tauri CLI 改变要求更新原生打包证据",
+    "resume": "库存、打包及 macOS 通过",
+    "next": "将 CLI 从前端升级中拆出，核实原生声明",
+    "head": "838fc9ac0dc29c1462da68bb0525cc5fcba13649",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49818865797/job/153495462277"
+  },
+  "styayur/ipa-first-tts#19": {
+    "category": "BLOCKED",
+    "reason": "更新七个 Rust 依赖",
+    "blocker": "Windows 缺 cc 1.14.0 许可声明，Linux 取消",
+    "resume": "许可来源和原文核对通过",
+    "next": "更新声明并重跑双平台",
+    "head": "30a4a98ba872a4adc67914a97ee07f504375d67e",
+    "evidence": "https://github.com/styayur/ipa-first-tts/actions/runs/49436425396/job/152174472016"
+  },
+  "styayur/musical-spinningtop#32": {
+    "category": "BLOCKED",
+    "reason": "升级 resvg-py 渲染绑定",
+    "blocker": "0.5.0 无法安装到 Python 3.9",
+    "resume": "所有受支持 Python 版本仍能安装",
+    "next": "选兼容的版本约束并复验渲染结果",
+    "head": "8c514cd25177357338fad8f7c299e67d75988cca",
+    "evidence": "https://github.com/styayur/musical-spinningtop/actions/runs/49435112470/job/152169905813"
+  },
+  "styayur/publishing-workbench#31": {
+    "category": "ACTIVE",
+    "reason": "修复草稿改为私有后旧差异仍可读的问题",
+    "blocker": "需验证 Windows 快照安全、历史身份和未签名预览",
+    "resume": "隐私回归、历史重关联与操作员验收有证据",
+    "next": "复核移除与私有化用例，签名和真实服务另议",
+    "head": "2bcc498b4c795fa008bd85dfa817724cd2d5783a",
+    "evidence": "https://github.com/styayur/publishing-workbench/pull/31"
+  },
+  "styayur/purqiek#3": {
+    "category": "RESEARCH",
+    "reason": "保留同源稳定版未接纳的可选跨域授权实验",
+    "blocker": "RC2 与 v1.0.0 的零主机权限策略不同",
+    "resume": "明确批准权限边界并验证真实授权、拒绝及撤销",
+    "next": "仅提取剩余功能，保留 RC1 基线供历史测试",
+    "head": "9ce7be08abbe6cb6b1f046ba6bfce3ac0d3703e7",
+    "evidence": "https://github.com/styayur/purqiek/pull/3"
+  },
+  "styayur/purqiek#6": {
+    "category": "BLOCKED",
+    "reason": "评估 configure-pages v6",
+    "blocker": "更改 pages.yml 会触发发布，涉及主版本迁移",
+    "resume": "授权部署并核验路径及权限",
+    "next": "在单独部署窗口验证",
+    "head": "8487a516ce6c8e3186109b5b6ace2cb0a7f6a654",
+    "evidence": "https://github.com/styayur/purqiek/pull/6"
+  },
+  "styayur/purqiek#8": {
+    "category": "DEFERRED",
+    "reason": "将三个扫描步骤统一至 4.39.6 并按组更新",
+    "blocker": "CodeQL 主版本升级需维护者兼容性决策",
+    "resume": "扫描、SARIF 通过并确认主版本迁移",
+    "next": "核实 Dependabot 分组后单独批准",
+    "head": "aa49c57761d20b625238fdee5b2ed2d61b1fd46a",
+    "evidence": "https://github.com/styayur/purqiek/pull/8"
+  },
+  "styayur/rhizomaybor#58": {
+    "category": "BLOCKED",
+    "reason": "更新渲染器和编辑器依赖",
+    "blocker": "渲染器预期 11.16.1 实得 11.17.2，Tauri API 与原生端错配",
+    "resume": "渲染安全回归及 Windows 构建都通过",
+    "next": "单独复核渲染器，配对桌面 API 和 dialog 版本",
+    "head": "166838c7610aff87f99409d473621e9708912ead",
+    "evidence": "https://github.com/styayur/rhizomaybor/actions/runs/49738186972/job/153220260590"
+  },
+  "styayur/siny#21": {
+    "category": "BLOCKED",
+    "reason": "升级 serde 和 clipboard-win",
+    "blocker": "缺四项扫描，Windows 绿色未证明剪贴板交互",
+    "resume": "完整扫描与复制粘贴验证通过",
+    "next": "验证可选剪贴板功能与序列化回读",
+    "head": "ea57221228d5f981979e8ea3463b04ee7afbfcb4",
+    "evidence": "https://github.com/styayur/siny/pull/21"
+  },
+  "styayur/siny#22": {
+    "category": "BLOCKED",
+    "reason": "评估 eframe 0.38",
+    "blocker": "0.x 次版本跨兼容边界且缺扫描",
+    "resume": "窗口、输入、辅助功能与扫描通过",
+    "next": "隔离 GUI 升级测试，保留旧配置",
+    "head": "b201a83340d788e91cf2340749041027424124a5",
+    "evidence": "https://github.com/styayur/siny/pull/22"
+  },
+  "styayur/siny#23": {
+    "category": "BLOCKED",
+    "reason": "评估 sherpa-onnx 2.0",
+    "blocker": "跨主版本，原生归档身份检查失败",
+    "resume": "新归档来源及 ABI 验证通过",
+    "next": "核验校验和并运行实际合成回归",
+    "head": "5462ac5d0d5beee747f0b1ade03aadbf5a25444d",
+    "evidence": "https://github.com/styayur/siny/actions/runs/49436109823/job/152173380804"
+  },
+  "styayur/styayur.github.io#17": {
+    "category": "DEFERRED",
+    "reason": "固定 checkout、setup-node v4.4.0",
+    "blocker": "Pages 从 main 根目录直接发布",
+    "resume": "获得部署授权且 HEAD 检查仍通过",
+    "next": "在批准的发布窗口合并并核对站点",
+    "head": "d1f367be8706c1e557c0b875206c9f1161c3d6f0",
+    "evidence": "https://github.com/styayur/styayur.github.io/pull/17"
+  },
+  "styayur/terics#40": {
+    "category": "DEFERRED",
+    "reason": "固定四个工作流的 22 处 Actions 引用",
+    "blocker": "main 推送将部署 Pages",
+    "resume": "部署获授权且分支仍满足严格更新要求",
+    "next": "在发布窗口先合并本项，再逐一更新依赖分支",
+    "head": "a16817378b674d6981feaf9a50534c8375f96f78",
+    "evidence": "https://github.com/styayur/terics/pull/40"
+  },
+  "styayur/terics#41": {
+    "category": "BLOCKED",
+    "reason": "提高 beautifulsoup4 最低版本",
+    "blocker": "严格基线落后，缺扫描，合并会部署",
+    "resume": "更新分支、解析回归和部署授权齐全",
+    "next": "在授权窗口验证 4.15.0 及 HTML 解析",
+    "head": "b74ad3af74450b383d9b65aef2cea3058c4eada5",
+    "evidence": "https://github.com/styayur/terics/pull/41"
+  },
+  "styayur/terics#42": {
+    "category": "BLOCKED",
+    "reason": "提高 openpyxl 最低版本",
+    "blocker": "严格基线落后，缺扫描，合并会部署",
+    "resume": "更新分支、表格回归和部署授权齐全",
+    "next": "在授权窗口验证 3.1.5 导入导出",
+    "head": "d5d17c0de80d913863f1f47323ed78dbcf7198e5",
+    "evidence": "https://github.com/styayur/terics/pull/42"
+  },
+  "styayur/terics#43": {
+    "category": "BLOCKED",
+    "reason": "提高开发依赖 icalendar 最低版本",
+    "blocker": "严格基线落后，缺扫描，合并会部署",
+    "resume": "更新分支、日历回归和部署授权齐全",
+    "next": "在授权窗口验证 7.3.3 日历与时区",
+    "head": "5ee2000e801c540c0fb8e8b7f51f660b3e749829",
+    "evidence": "https://github.com/styayur/terics/pull/43"
+  },
+  "styayur/trucli#18": {
+    "category": "BLOCKED",
+    "reason": "更新 12 个 Rust 包",
+    "blocker": "Windows 要求重建 DEPENDENCIES.json，分支落后",
+    "resume": "清单与新锁文件一致",
+    "next": "先同步主线，复核清单和 Windows 打包",
+    "head": "c1c3b49db9f278f16fe6da72545ab3c1cf151eec",
+    "evidence": "https://github.com/styayur/trucli/actions/runs/49436360423/job/152174246683"
+  },
+  "styayur/vextessera#92": {
+    "category": "BLOCKED",
+    "reason": "保留新增六个 physicsfundamentals 索引项",
+    "blocker": "只有 CodeQL，缺前端、Windows、Rust 三个必需检查，main 推送部署",
+    "resume": "补齐三个检查并获得部署授权",
+    "next": "核验快照时效与检索准确率后再进入发布窗口",
+    "head": "1b1f728cc87b81b0e4a55eec9fa3f65d06388b7f",
+    "evidence": "https://github.com/styayur/vextessera/pull/92"
+  },
+  "styayur/vextessera#96": {
+    "category": "BLOCKED",
+    "reason": "评估 Rust 依赖升级",
+    "blocker": "glib 从带回补的 0.18.5 跳到 0.22.11，优化回归断言失败",
+    "resume": "回补及来源验证通过、补跑取消项",
+    "next": "隔离 GTK 图变化，配套核对 Tauri 版本",
+    "head": "dc1cb20f844be4b1cba1257af05815ea9a5fd342",
+    "evidence": "https://github.com/styayur/vextessera/actions/runs/49564617476/job/152613301866"
+  },
+  "styayur/vextessera#97": {
+    "category": "BLOCKED",
+    "reason": "评估前端依赖升级",
+    "blocker": "JSXGraph 显式安全评审未完成，构建失败",
+    "resume": "安全复核通过且前端及 Windows 构建通过",
+    "next": "拆分 JSXGraph，保留现有校验",
+    "head": "33ebcb81a72cd3a7680fa9b0b7240889d9a9c499",
+    "evidence": "https://github.com/styayur/vextessera/actions/runs/49564776223/job/152613857269"
+  },
+  "styayur/whinset#32": {
+    "category": "DEFERRED",
+    "reason": "固定 13 处引用并验证双构建、错误版本拒绝与临时 bootstrap",
+    "blocker": "Pages 从 main 根目录发布",
+    "resume": "获部署授权且 Windows 与 CodeQL 仍为绿",
+    "next": "仅处理本 PR，复核合并后可复现性",
+    "head": "9b23fca5eb4c57a48b48bdd9021c4386b0672664",
+    "evidence": "https://github.com/styayur/whinset/pull/32"
+  },
+  "styayur/whinset#34": {
+    "category": "BLOCKED",
+    "reason": "更新发布 Action 3.0.5",
+    "blocker": "历史 RC.2 与当前源码版本不一致，复现检查拒绝构建",
+    "resume": "#32 获批合并并完成新 HEAD 检查",
+    "next": "先更新分支再跑双构建，勿复用发行身份",
+    "head": "a4b351daf7a125fc7c26a5a642eeac90a2be2c3e",
+    "evidence": "https://github.com/styayur/whinset/actions/runs/49435058699/job/152169726027"
+  },
+  "styayur/wumen#4": {
+    "category": "DEFERRED",
+    "reason": "保留已发布 alpha.3 的预发布验收线",
+    "blocker": "六站 24 入口有 17 项受阻，缺登录往返、PageDown 及原生权限弹窗",
+    "resume": "受权人工验收补齐",
+    "next": "复测登录及权限矩阵，保持预发布隔离",
+    "head": "28ac174fde8ad140c241a16cc9ae8cdc945a681e",
+    "evidence": "https://github.com/styayur/wumen/pull/4"
+  },
+  "styayur/zakruor#4": {
+    "category": "BLOCKED",
+    "reason": "评估下载制品 Action v4 到 v8",
+    "blocker": "跨主版且 main 推送部署 Pages",
+    "resume": "同运行制品布局验证和部署批准",
+    "next": "用非发布制品演练下载与校验",
+    "head": "30772be998137cbda640e74cb792df8dd614f18b",
+    "evidence": "https://github.com/styayur/zakruor/pull/4"
+  },
+  "styayur/zakruor#5": {
+    "category": "BLOCKED",
+    "reason": "评估四个工作流的 checkout v4 到 v7",
+    "blocker": "跨主版且 main 推送部署 Pages",
+    "resume": "凭据行为、运行器及部署许可核实",
+    "next": "验证子目录检出与无持久凭据模式",
+    "head": "14602235cf2d55cdfbf6c41329c64b135e01d21f",
+    "evidence": "https://github.com/styayur/zakruor/pull/5"
+  },
+  "styayur/zakruor#6": {
+    "category": "BLOCKED",
+    "reason": "评估 configure-pages v5 到 v6",
+    "blocker": "跨主版并直接涉及生产站点",
+    "resume": "构建路径、最小权限与部署许可核实",
+    "next": "只做离线工件验证，待授权再部署",
+    "head": "4b56ef37a66ad3bff407286c6a362169fb814854",
+    "evidence": "https://github.com/styayur/zakruor/pull/6"
+  }
+}

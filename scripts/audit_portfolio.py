@@ -737,6 +737,45 @@ def collect_inventory():
     return {"meta": meta, "repositories": inventory}, raw
 
 
+def pr_follow_up(raw, notes, thresholds, now):
+    """Report retention notes without inferring merge eligibility."""
+    rows = []
+    for repo, evidence in sorted(raw.items()):
+        pulls = evidence.get("pulls")
+        if not isinstance(pulls, list):
+            rows.append({"repository": repo, "flag": "UNAVAILABLE"})
+            continue
+        for pr in pulls:
+            number = pr.get("number")
+            head = (pr.get("head") or {}).get("sha")
+            try:
+                created = datetime.fromisoformat(pr["created_at"].replace("Z", "+00:00"))
+                age = (now - created).days
+            except (KeyError, AttributeError, ValueError, TypeError):
+                age = None
+            note = notes.get(f"{repo}#{number}", {})
+            fields = ("reason", "blocker", "resume", "next", "evidence")
+            missing = [k for k in fields if not isinstance(note.get(k), str) or not note[k].strip()]
+            if age is None or not number or not re.fullmatch("[0-9a-f]{40}", head or ""):
+                flag = "UNAVAILABLE"
+            elif note and note.get("head") != head:
+                flag = "HEAD_CHANGED"
+            elif age >= thresholds["mandatory_review"]:
+                flag = "MANDATORY_REVIEW"
+            elif missing and age >= thresholds["justify"]:
+                flag = "JUSTIFY"
+            elif missing:
+                flag = "UNTRACKED"
+            else:
+                flag = "DOCUMENTED"
+            rows.append({
+                "repository": repo, "number": number, "head": head, "age_days": age,
+                "draft": pr.get("draft"), "flag": flag, "missing": missing,
+                "record": note if head and note.get("head") == head else None,
+            })
+    return rows
+
+
 def write_evidence(output, inventory, raw):
     output.mkdir(parents=True, exist_ok=True)
     for filename, data in (("portfolio-inventory.json", inventory), ("raw-github.json", raw)):
@@ -777,6 +816,16 @@ def write_evidence(output, inventory, raw):
             f"- {endpoint_status['repository']} `{endpoint_status['endpoint']}` "
             f"`{endpoint_status['error_category']}` `{endpoint_status['reason']}`"
         )
+    policy = json.loads((ROOT / "policy/branch-lifecycle.json").read_text(encoding="utf-8"))
+    notes = json.loads((ROOT / "policy/pr-retention.json").read_text(encoding="utf-8"))
+    rows = pr_follow_up(raw, notes, policy["thresholds_days"], datetime.now(timezone.utc))
+    (output / "pr-follow-up.json").write_text(
+        json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
+    )
+    counts = Counter(row["flag"] for row in rows)
+    lines.extend(["", "## Pull request follow-up", "",
+                  "See pr-follow-up.json in the audit artifact for review flags.", ""])
+    lines.extend(f"- {key} {count}" for key, count in sorted(counts.items()))
     (output / "audit-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
