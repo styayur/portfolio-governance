@@ -140,6 +140,8 @@ def gh_json(args, paginate=False, collection=None):
     pages = run_gh([*args, *(["--paginate"] if paginate else [])])
     if is_error(pages):
         return pages
+    if not pages:
+        return api_error('No GitHub response pages', 'INVALID_RESPONSE')
     if not paginate:
         if len(pages) != 1 or not isinstance(pages[0], dict):
             return api_error("Expected one GitHub JSON object", "INVALID_RESPONSE")
