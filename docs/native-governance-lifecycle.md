@@ -47,3 +47,16 @@ GitHub provides live repository discovery for portfolio audit and Project sync.
 Review default-branch CI, branch protection, security scanning, private disclosure
 and production source during admission. Record the repository-specific production
 and policy links in [repository admissions](../policy/repository-admissions.json).
+
+
+## Phase 2 checks and evidence
+
+See the [dependency pilot](dependency-pilot.md), the
+[repository admission profiles](repository-admission.md), and the
+[release integrity evidence](release-integrity.md).
+
+Preserve each portfolio snapshot in its dated directory. Generate and verify
+a SHA-256 manifest with `scripts/governance_evidence.py`. Store a second
+verified copy on a separately controlled local volume or approved backup.
+Restore a copy to an empty directory and verify its manifest before relying on
+it. Keep private repository details on authorized storage.

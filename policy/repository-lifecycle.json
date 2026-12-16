@@ -1,6 +1,9 @@
 {
   "schemaVersion": 1,
-  "categories": ["ACTIVE", "LOW_ACTIVITY"],
+  "categories": [
+    "ACTIVE",
+    "LOW_ACTIVITY"
+  ],
   "classificationAuthority": "repository-owner",
   "defaultCategory": "ACTIVE",
   "repositoryOverrides": {
@@ -16,14 +19,17 @@
       "timezone": "Asia/Singapore"
     },
     "openVersionPullRequestsPerEcosystemEntry": 3,
-    "automaticMergeTypes": ["patch", "minor"],
+    "automaticMergeTypes": [
+      "patch"
+    ],
     "ordinaryMajorAutomaticMerge": false,
     "dependabotAlerts": "enabled",
     "securityUpdates": "enabled",
     "mergeAuthority": "existing-native-CI-and-GitHub-Rulesets",
     "complexChanges": "BLOCKED",
     "modelGovernanceRuntime": false,
-    "automaticRepairBots": false
+    "automaticRepairBots": false,
+    "automaticMergeRollout": "Phase 2 pilot observes eligibility. Existing automation outside the pilots is measured separately."
   },
   "archiveControl": {
     "authority": "repository-owner",

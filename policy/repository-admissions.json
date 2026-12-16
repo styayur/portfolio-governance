@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "repositories": {
     "styayur/OPin": {
       "name": "Open Opportunity Index",
@@ -18,7 +18,37 @@
       "productionUrl": "https://styayur.github.io/OPin/",
       "productionSource": "main:/docs",
       "privateAdvisories": "https://github.com/styayur/OPin/security/advisories/new",
-      "admissionPullRequest": "https://github.com/styayur/OPin/pull/1"
+      "admissionPullRequest": "https://github.com/styayur/OPin/pull/1",
+      "profile": "static-site",
+      "ciWorkflow": ".github/workflows/ci.yml",
+      "dependencyUpdates": [
+        "uv",
+        "github-actions"
+      ],
+      "securityScanning": "codeql",
+      "exceptions": []
+    }
+  },
+  "profiles": {
+    "software": {
+      "active": true,
+      "native_ci": true
+    },
+    "static-site": {
+      "active": true,
+      "native_ci": true
+    },
+    "documentation": {
+      "active": true,
+      "native_ci": false
+    },
+    "experiment": {
+      "active": true,
+      "native_ci": false
+    },
+    "archived": {
+      "active": false,
+      "native_ci": false
     }
   }
 }
