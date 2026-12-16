@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "mode": "observe",
   "authority": "GitHub native required checks and branch rules",
   "classes": {
@@ -17,20 +17,41 @@
     "styayur/portfolio-governance": {
       "ecosystem": "pip",
       "defaultBranch": "main",
-      "safeManifestPaths": ["requirements-dev.txt"],
-      "requiredChecks": ["test", "security CodeQL"],
+      "safeManifestPaths": [
+        "requirements-dev.txt"
+      ],
+      "requiredChecks": [
+        "test",
+        "security CodeQL"
+      ],
       "requiredChecksAppId": 15368,
       "postMergeWorkflowPath": ".github/workflows/self-governance.yml",
-      "productionDeployment": false
+      "productionDeployment": false,
+      "rulesetId": 26763372,
+      "reviewedWorkflowTree": "3452d19a40a8877d1bb446fa57cabf0bb2a6917d",
+      "patchPackages": [
+        "pytest",
+        "pyyaml"
+      ]
     },
     "styayur/trucli": {
       "ecosystem": "cargo",
       "defaultBranch": "main",
-      "safeManifestPaths": [],
-      "requiredChecks": ["Windows checks", "Dependency audit"],
+      "requiredChecks": [
+        "Windows checks",
+        "Dependency audit"
+      ],
       "requiredChecksAppId": 15368,
       "postMergeWorkflowPath": ".github/workflows/ci.yml",
-      "productionDeployment": false
+      "productionDeployment": false,
+      "rulesetId": 26763128,
+      "reviewedWorkflowTree": "380a0b39076be7aeb06242a94606d2d6994b598c",
+      "patchPackages": [
+        "colorchoice"
+      ],
+      "reviewedCargoManifest": "f86e977124c8fa65a2ad188b4a62ba98e2f3e832",
+      "lockfile": "Cargo.lock",
+      "rootPackage": "trucli"
     }
   }
 }

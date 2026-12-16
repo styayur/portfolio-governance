@@ -14,14 +14,7 @@ updates:
         update-types:
           - version-update:semver-minor
           - version-update:semver-patch
-    groups:
-      pip-compatible:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
-          - minor
-          - patch
+    # Keep each Python pin independently reviewable. Preserve the default cooldown.
   - package-ecosystem: github-actions
     directory: /
     schedule:
