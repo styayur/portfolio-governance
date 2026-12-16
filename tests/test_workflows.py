@@ -61,9 +61,10 @@ def test_native_automerge_does_not_execute_untrusted_heads():
     data = yaml.safe_load(text)
     triggers = data.get('on', data.get(True, {}))
     assert 'pull_request_target' not in triggers
-    assert 'pull_request' in triggers
-    assert 'actions/checkout' not in text
-    assert '--admin' not in text
+    assert set(triggers) == {'schedule', 'workflow_dispatch'}
+    assert all(value == 'read' for value in data['permissions'].values())
+    assert data['jobs']['observe']['if'] == "github.ref == 'refs/heads/main'"
+    assert data['jobs']['observe']['steps'][0]['with']['persist-credentials'] is False
 
 
 def test_agent_rendering_does_not_restore_retired_codeforge_checks(tmp_path):

@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "mode": "observe",
+  "authority": "GitHub native required checks and branch rules",
+  "classes": {
+    "patch": "eligible_after_native_checks",
+    "minor": "maintainer_review",
+    "grouped": "review_scope_and_split_if_needed",
+    "security": "prioritize_and_require_native_checks",
+    "major": "maintainer_or_independent_review",
+    "toolchain": "compatibility_review",
+    "workflow": "supply_chain_review",
+    "privileged": "explicit_owner_authorization",
+    "unknown": "hold"
+  },
+  "pilots": {
+    "styayur/portfolio-governance": {
+      "ecosystem": "pip",
+      "defaultBranch": "main",
+      "safeManifestPaths": ["requirements-dev.txt"],
+      "requiredChecks": ["test", "security CodeQL"],
+      "requiredChecksAppId": 15368,
+      "postMergeWorkflowPath": ".github/workflows/self-governance.yml",
+      "productionDeployment": false
+    },
+    "styayur/trucli": {
+      "ecosystem": "cargo",
+      "defaultBranch": "main",
+      "safeManifestPaths": [],
+      "requiredChecks": ["Windows checks", "Dependency audit"],
+      "requiredChecksAppId": 15368,
+      "postMergeWorkflowPath": ".github/workflows/ci.yml",
+      "productionDeployment": false
+    }
+  }
+}
