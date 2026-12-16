@@ -238,3 +238,38 @@ def test_observation_rechecks_mutable_state(monkeypatch, drift):
     result = policy.observe_repository(REPO, PILOT)
     assert result["pull_requests"][0]["action"] == ("WOULD_ALLOW" if drift == "none" else "HOLD")
     assert result["status"] == ("PASS" if drift == "none" else "PARTIAL")
+
+
+def test_revision_pin_requires_explicit_live_authority():
+    detail = dict(id=123, source=REPO, target="branch", enforcement="active",
+                  conditions={"ref_name": {"include": ["~DEFAULT_BRANCH"]}}, rules=[{"type": "deletion"}])
+    digest = hashlib.sha256(json.dumps(detail, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    spec = {"reviewedRuleset": {"version": 2, "updatedAt": "2026-01-01T08:00:00+08:00", "sha256": digest}}
+    detail.update(updated_at="2026-01-01T00:00:00Z")
+    assert policy.ruleset_visibility(detail, spec)["no_bypass"] is None
+    detail.update(current_user_can_bypass="never")
+    assert policy.ruleset_visibility(detail, spec)["no_bypass"] is None
+    detail.update(bypass_actors=[])
+    assert policy.ruleset_visibility(detail, spec)["no_bypass"] is True
+    for edit in (dict(enforcement="disabled"), dict(rules=[]), dict(conditions={}),
+                 dict(updated_at="2026-01-01T00:00:00.001Z"), dict(bypass_actors=[{}]),
+                 dict(current_user_can_bypass="always"), dict(bypass_actors=None)):
+        with pytest.raises(ValueError):
+            policy.ruleset_visibility({**detail, **edit}, spec)
+
+
+@pytest.mark.parametrize("category,expected", [
+    ("workflow", "HOLD_ONLY"), ("grouped", "HOLD_ONLY"), ("unknown", "PARTIAL"),
+    ("patch", "PARTIAL"), (None, "PARTIAL"),
+])
+def test_hidden_bypass_never_permits_patches(monkeypatch, category, expected):
+    args = inputs()
+    args["guard"]["no_bypass"] = None
+    assert assess(**args)["action"] == "HOLD"
+    monkeypatch.setattr(policy, "baseline", lambda *a: (BASE, args["guard"], ci()))
+    monkeypatch.setattr(policy, "read", lambda *a, **k: [pr()] if category else [])
+    monkeypatch.setattr(policy, "proposal", lambda *a: {"category": category, "action": "HOLD"})
+    result = policy.observe_repository(REPO, PILOT)
+    assert result["admission_status"] == "BLOCKED"
+    assert result["status"] == expected
+    assert result["native_rules_confirmed"] is False
