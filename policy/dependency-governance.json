@@ -32,7 +32,12 @@
       "patchPackages": [
         "pytest",
         "pyyaml"
-      ]
+      ],
+      "reviewedRuleset": {
+        "version": 57592422,
+        "updatedAt": "2026-11-13T03:23:25.131+00:00",
+        "sha256": "f72334bae5db30ade73285f6cdcff7edd56fb3296cde783f309d82ec8d3627f1"
+      }
     },
     "styayur/trucli": {
       "ecosystem": "cargo",
@@ -51,7 +56,12 @@
       ],
       "reviewedCargoManifest": "f86e977124c8fa65a2ad188b4a62ba98e2f3e832",
       "lockfile": "Cargo.lock",
-      "rootPackage": "trucli"
+      "rootPackage": "trucli",
+      "reviewedRuleset": {
+        "version": 57594788,
+        "updatedAt": "2026-11-13T03:56:03.706+00:00",
+        "sha256": "ed8c8bca84d2ab5bceec370b5f447acc799ac79ec54bbec0295b8cccee2cc36b"
+      }
     }
   }
 }

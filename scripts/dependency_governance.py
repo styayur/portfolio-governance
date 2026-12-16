@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 from pathlib import Path
 from urllib.parse import quote
@@ -33,6 +34,27 @@ def required_checks(rules, pilot):
     return checks if set(checks) == set(pilot["requiredChecks"]) else {}
 
 
+def ruleset_visibility(detail, pilot):
+    """Match the owner-reviewed public revision even for negative observations.
+
+    A revision match cannot prove that hidden bypass actors are absent.
+    Only an explicit live response can satisfy positive admission.
+    """
+    pin = pilot["reviewedRuleset"]
+    updated = datetime.fromisoformat(detail["updated_at"].replace("Z", "+00:00"))
+    fields = ("id", "source", "target", "enforcement", "conditions", "rules")
+    encoded = json.dumps({k: detail[k] for k in fields}, sort_keys=True, separators=(",", ":"))
+    if (updated.tzinfo is None or updated != datetime.fromisoformat(pin["updatedAt"])
+            or hashlib.sha256(encoded.encode()).hexdigest() != pin["sha256"]):
+        raise ValueError("reviewed ruleset revision changed")
+    if ("bypass_actors" in detail and detail["bypass_actors"] != []
+            or "current_user_can_bypass" in detail and detail["current_user_can_bypass"] != "never"):
+        raise ValueError("bypass actors or unknown bypass mode")
+    return {"reviewed_version": pin["version"], "configuration_sha256": pin["sha256"],
+            "no_bypass": True if "bypass_actors" in detail and "current_user_can_bypass" in detail else None,
+            "actors_visible": "bypass_actors" in detail, "caller_visible": "current_user_can_bypass" in detail}
+
+
 def protection(root, name, pilot):
     branch = quote(pilot["defaultBranch"], safe="")
     rules = read(f"{root}/rules/branches/{branch}?per_page=100", paginate=True)
@@ -50,7 +72,7 @@ def protection(root, name, pilot):
         raise ValueError("required check drift")
     return {"id": rid, "updated_at": detail["updated_at"], "rules": expected,
             "checks": required_checks(rules, pilot),
-            "no_bypass": detail.get("bypass_actors") == [] and detail.get("current_user_can_bypass") == "never"}
+            **ruleset_visibility(detail, pilot)}
 
 
 def collection(path, key):
@@ -211,7 +233,7 @@ def observe_repository(name, pilot):
     try:
         initial = baseline(name, pilot)
         rev, guard, ci = initial
-        queued.update(head_sha=rev, native_rules_confirmed=guard["no_bypass"], protection=guard, main_ci=ci)
+        queued.update(head_sha=rev, native_rules_confirmed=guard["no_bypass"] is True, protection=guard, main_ci=ci)
         pulls = read(f"repos/{name}/pulls?state=open&per_page=100", paginate=True)
         if not isinstance(pulls, list) or len({p["number"] for p in pulls}) != len(pulls):
             raise ValueError("invalid PR list")
@@ -238,6 +260,16 @@ def observe_repository(name, pilot):
         for item in queued["pull_requests"]:
             if item["action"] == "WOULD_ALLOW":
                 item.update(action="HOLD", reason="incomplete_repository_observation")
+    # A redacted field is never a positive authority. A pinned, complete
+    # observation can still conclusively reject an explicitly high-risk PR.
+    if guard["no_bypass"] is None:
+        queued["admission_status"] = "BLOCKED"
+        queued["reason"] = "live_bypass_visibility_incomplete"
+        denied = {"grouped", "workflow", "privileged", "security", "major", "minor", "toolchain"}
+        if (ci["status"] in HEALTHY and queued["pull_requests"]
+                and all(item.get("category") in denied and item["action"] == "HOLD"
+                        for item in queued["pull_requests"])):
+            queued["status"] = "HOLD_ONLY"
     return queued
 
 
@@ -253,7 +285,7 @@ def main():
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     for repo in result["repositories"]:
         print(f'{repo["repository"]} {repo["status"]} ({len(repo.get("pull_requests", []))} proposals)')
-    return int(any(repo["status"] != "PASS" for repo in result["repositories"]))
+    return int(any(repo["status"] not in {"PASS", "HOLD_ONLY"} for repo in result["repositories"]))
 
 
 if __name__ == "__main__":
