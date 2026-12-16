@@ -27,12 +27,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Initialize independent language analysis
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           languages: ${{ matrix.language }}
           build-mode: none
       - name: Analyze governance scripts and publish scan evidence
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3
         with:
           category: governance-${{ matrix.language }}
   security:
