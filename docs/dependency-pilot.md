@@ -33,6 +33,23 @@ replay a stored `WOULD_ALLOW` as permission to write.
   Read the PR, baseline, rules and CI again. A missing, failed or inconsistent
   read prevents admission. A successful observation can contain only holds.
 
+## Redacted Ruleset responses
+
+The owner reviewed the active rules and empty bypass lists for the versions
+in policy. The public fingerprint covers the Ruleset ID, source, target,
+enforcement, conditions and all rules. A revision change, a visible bypass,
+a missing endpoint or a failed integrity check blocks the observation.
+Recheck both live settings and the version history before updating a pin.
+
+GitHub can omit bypass fields for read-only observers. When those fields are
+hidden, admission is always `BLOCKED`. With a matching timestamp and fingerprint,
+healthy native CI and exclusively explicit high-risk refusals, the read-only
+collector can complete with `HOLD_ONLY`. This result is never a pass for eligibility.
+A patch, an unknown proposal or an empty list cannot use this exception.
+A future operator must require fresh and complete live authority, a
+`PASS` repository result and an exact `WOULD_ALLOW` decision, irrespective of
+the workflow exit code.
+
 ## Verification after a merge
 
 The operator must repeat the live checks immediately before a separately
