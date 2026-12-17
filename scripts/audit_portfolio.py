@@ -776,6 +776,42 @@ def pr_follow_up(raw, notes, thresholds, now):
     return rows
 
 
+# GitHub App repository permissions for the read endpoints below.
+# CodeQL setup is an Administration read, unlike analyses and alerts.
+PERMISSION_READS = {
+    "protection": "administration",
+    "actions_permissions": "administration",
+    "codeql_default_setup": "administration",
+    "dependabot": "vulnerability_alerts",
+    "secret_scanning": "secret_scanning_alerts",
+    "code_scanning": "security_events",
+    "codeql_analyses": "security_events",
+}
+
+
+def permission_diagnostics(errors, app):
+    """Group observed denials without changing collection results or guessing access."""
+    requested = app.get("requested_permissions", {})
+    missing = app.get("unavailable_read_permissions", [])
+    groups = {}
+    for error in errors:
+        if error.get("error_category") != "PERMISSION":
+            continue
+        endpoint = error["endpoint"]
+        permission = PERMISSION_READS.get(endpoint, "unmapped")
+        status = "UNKNOWN"
+        if permission != "unmapped" and app.get("authentication") == "GITHUB_APP_INSTALLATION":
+            if requested.get(permission) == "read":
+                status = "REQUESTED_BUT_DENIED"
+            elif permission in missing:
+                status = "UNAVAILABLE"
+        group = groups.setdefault(permission, {"status": status, "count": 0, "endpoints": {}})
+        group["count"] += 1
+        key = endpoint if permission != "unmapped" else "other"
+        group["endpoints"][key] = group["endpoints"].get(key, 0) + 1
+    return groups
+
+
 def write_evidence(output, inventory, raw):
     output.mkdir(parents=True, exist_ok=True)
     for filename, data in (("portfolio-inventory.json", inventory), ("raw-github.json", raw)):
@@ -803,6 +839,19 @@ def write_evidence(output, inventory, raw):
             f"| {', '.join(coverage['language_coverage']['analyzed'])} "
             f"| {', '.join(coverage['missing_languages'])} | {coverage['reason']} |"
         )
+
+    app_path = output / "app-permissions.json"
+    app = json.loads(app_path.read_text(encoding="utf-8")) if app_path.is_file() else {}
+    groups = permission_diagnostics(meta["errors"], app)
+    (output / "app-permission-gaps.json").write_text(
+        json.dumps(groups, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+    )
+    if groups:
+        lines.extend(["", "## Denied reads by repository permission", "",
+                      "Review the installation and rerun after owner approval. See docs/native-governance-lifecycle.md.", ""])
+        for name, group in sorted(groups.items()):
+            lines.append(f"- `{name}` {group['status']} ({group['count']})")
+
     lines.extend(["", "API error categories", ""])
     lines.extend(f"- {category} {count}" for category, count in meta["error_counts"].items())
     for error in meta["errors"]:

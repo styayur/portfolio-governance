@@ -1014,3 +1014,27 @@ def test_retention_notes_are_public_and_bound_to_commits():
         assert audit.re.fullmatch("[0-9a-f]{40}", note["head"])
         assert note["evidence"].startswith(f"https://github.com/{repo}/")
         assert all(note[k].strip() for k in ("reason", "blocker", "resume", "next"))
+
+
+def test_permission_diagnostics_preserve_errors_and_do_not_infer_grants():
+    counts = {"protection": 39, "actions_permissions": 39, "secret_scanning": 39,
+              "codeql_default_setup": 37, "codeql_analyses": 37, "code_scanning": 37, "dependabot": 37}
+    errors = [{"endpoint": key, "error_category": "PERMISSION"} for key, n in counts.items() for _ in range(n)]
+    errors.append({"endpoint": "protection", "error_category": "NOT_FOUND"})
+    original = json.dumps(errors)
+    app = {"authentication": "GITHUB_APP_INSTALLATION",
+           "unavailable_read_permissions": ["administration", "discussions", "vulnerability_alerts"],
+           "requested_permissions": {"security_events": "read"}}
+    groups = audit.permission_diagnostics(errors, app)
+    assert {key: value["count"] for key, value in groups.items()} == {
+        "administration": 115, "security_events": 74, "secret_scanning_alerts": 39, "vulnerability_alerts": 37,
+    }
+    assert groups["administration"]["status"] == "UNAVAILABLE"
+    assert groups["security_events"]["status"] == "REQUESTED_BUT_DENIED"
+    assert groups["secret_scanning_alerts"]["status"] == "UNKNOWN"
+    assert groups["administration"]["endpoints"]["codeql_default_setup"] == 37
+    assert json.dumps(errors) == original
+    assert audit.permission_diagnostics(errors, {})["administration"]["status"] == "UNKNOWN"
+    assert audit.permission_diagnostics([], app) == {}
+    unknown = audit.permission_diagnostics([{"endpoint": "new", "error_category": "PERMISSION"}], app)
+    assert unknown["unmapped"]["status"] == "UNKNOWN"
