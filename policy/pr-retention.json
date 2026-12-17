@@ -38,7 +38,7 @@
   "styayur/Skimmer-Scraper#121": {
     "category": "RESEARCH",
     "reason": "保留 Morphogenesis 的跨世界实验与失败证据",
-    "blocker": "按 #126 合并后的主线复核，29 个文件仍有冲突，涉及输入、飞行、渲染和地形逻辑",
+    "blocker": "主线 f00079fe 下仍有 29 处文件冲突，涉及输入、飞行、渲染和地形逻辑",
     "resume": "独立回放能复现实验结论，已发布功能、性能和跨仓包身份保持兼容",
     "next": "先对照 #125 的通道和图鉴，按独立功能移植缺失部分，保留原始提交、回放及 v0.16.0 的基线",
     "head": "60bb8a0366fa4685911db4e665a35b777b5b5797",
@@ -49,7 +49,7 @@
     "reason": "完整保留 #119 的更新，已在 #125 合并后的主线上重建 125 条依赖记录，并验证 V2Wpro RC6 的归档完整性",
     "blocker": "三个 Jielliuq 包仍各锁 BVH 0.10.0，顶层改用 0.10.1。多实例场景与实际设备输入仍缺组合验收",
     "resume": "新提交的 CI、完整扫描、Windows 安装及跨仓回放通过，且图形与实际输入证据齐备",
-    "next": "保留六个历史版本安装路径及十个分片的通过证据。按 #126 修复后的主线复测黑屏回放、控制器与 BVH 互操作",
+    "next": "保留六条历史安装路径及十个分片的通过证据。以 f00079fe 复测黑屏回放、控制器与 BVH 互操作",
     "head": "6e97066e1d2c508da3c9e0f67e993271c0e7d45e",
     "evidence": "https://github.com/styayur/Skimmer-Scraper/actions/runs/49980418410"
   },
@@ -76,27 +76,27 @@
     "reason": "继续 Genesis G1 的安全整改、MCP、取消及快照时间戳迁移",
     "blocker": "外部客户端 diagnostics_run、完整场景、中断和真实平台证据未齐",
     "resume": "外部调用、取消、跨平台安装与新 Timestamp 兼容性全部验证",
-    "next": "核对主线 #94 的安装器和发行 Action 固定提交，保持 Rust 1.90 与 Genesis 独立发展",
+    "next": "保留 Genesis 分支。#95 所涉三文件试合并无冲突，接入时复跑 Rust 1.90 和外部 Agent 场景",
     "head": "dd02394af4374edca378e84a24ef8b7507852b19",
     "evidence": "https://github.com/styayur/codeforge-engine/pull/89"
   },
-  "styayur/codeforge-engine#90": {
+  "styayur/codeforge-engine#96": {
+    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49995060882/job/154107613404",
+    "head": "4d5223e40466507495aa5b51d197ef905bf833d8",
     "category": "BLOCKED",
-    "reason": "评估 Rust 工具链依赖",
-    "blocker": "多包要求 Rust 1.92，违反 1.90 MSRV，Tauri 前后端错配",
-    "resume": "保持 1.90 编译及原生绑定回归",
-    "next": "拆出兼容子集，与 #93 联测并保留 GLib 回补验证",
-    "head": "02d17c3a5632d4329a5335e5dbe75fd15eb5d8af",
-    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49435794956/job/152172284337"
+    "reason": "评估 #95 之外的 Rust 更新",
+    "blocker": "41 个包要求更高 Rust 版本。tauri 2.13.1 要求 1.92，tauri-plugin-dialog 2.9.0 要求 1.94",
+    "resume": "Rust 1.90、双平台构建和原生绑定回归通过",
+    "next": "与 #97 联测 Tauri 迁移。保留 GLib 回补及 1.90 下限，单独验证与桌面无关的依赖"
   },
-  "styayur/codeforge-engine#93": {
+  "styayur/codeforge-engine#97": {
+    "evidence": "https://github.com/styayur/codeforge-engine/pull/97",
+    "head": "ab3106c3ef3e6014ec6b14b8af43684ff40d50fe",
     "category": "BLOCKED",
-    "reason": "评估桌面依赖",
-    "blocker": "JS API 2.13 和 dialog 2.9 与 Rust 2.12 和 2.8 错配",
-    "resume": "双方版本匹配并满足 MSRV",
-    "next": "与 #90 分组验证，分别跑 Windows 和 Linux",
-    "head": "9e7992992c9ed32700f0023506753d7946ce604f",
-    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49436587168/job/152175020841"
+    "reason": "评估 #95 之外的桌面组件更新",
+    "blocker": "Tauri API 2.13、dialog 2.9 需与原生端配套核验，#95 已拆出非 Tauri 变更",
+    "resume": "前后端次版本配对，双平台桌面构建和审计通过",
+    "next": "将 lucide-react 与桌面迁移分开。原生端 #96 未通过 Rust 1.90，保留现有 API、CLI 和插件组合"
   },
   "styayur/fitimart#54": {
     "category": "DEFERRED",
@@ -130,7 +130,7 @@
     "reason": "复核桌面依赖升级",
     "blocker": "原生 rebase 已解除冲突。JS API 2.13.0 与原生端 2.12.5 次版本错配。CLI 2.13.1 需要重做 Windows 打包证据，库存也未同步",
     "resume": "库存、打包及 macOS 通过",
-    "next": "将 CLI 从前端升级中拆出，核实原生声明",
+    "next": "将 Tauri API、CLI、原生库和插件配套迁移，避开 #71 的许可清单改动，再完整生成并核对清单",
     "head": "6ebe9907a9d882a82dce499226c969ce73d9ce0d",
     "evidence": "https://github.com/styayur/glyphibe/actions/runs/49979831074/job/154058012386"
   },
@@ -139,18 +139,27 @@
     "reason": "复核 #60 关闭后新建的 Cargo 组合更新，保留 tree-sitter 0.27.3 及桌面端升级线索",
     "blocker": "Dependabot 已解决锁文件冲突，三份改动文件未变。新提交仍报 E0425，宏要求 reject_cursor 而 rmcp 3.9.0 不提供。GLib 本地补丁未使用，许可库存待重建",
     "resume": "独立验证回补或等效上游修复、宏接口、Tauri 双端及库存，完整 CI 通过",
-    "next": "将 tree-sitter、GLib、RMCP、桌面和其他叶依赖分批验证，保留回归样本",
+    "next": "先验证 #71 的宏版本约束。随后单独审查 SDK 和宏的配套升级，保留本地补丁及失败证据",
     "head": "1df04de32b4f8b471b865df3ade9f7f9b5c9badf",
     "evidence": "https://github.com/styayur/glyphibe/actions/runs/49982230492/job/154065770748"
   },
   "styayur/glyphibe#70": {
     "category": "BLOCKED",
     "reason": "记录 #68 在 R4 授权完成前由原生自动合并的事件，冻结 Assurance II 发布",
-    "blocker": "既有检查无法补齐维护者审核，自动合并限制仍在草稿中",
+    "blocker": "已退出草稿，自动合并防护仍待维护者复核，#68 的提前合并事件仍未完成处置",
     "resume": "维护者决定如何重新审查 #68，R4 授权和全部发行验收独立完成",
-    "next": "复核 #68 原始差异、安装生命周期及自动合并分支限制，保持发行冻结",
-    "head": "e0e40a09887abaeadb67ca3550058a31f112720f",
+    "next": "先审核分支防护修改，再按恢复记录分开处理 #68 的回退及重提，保持发布冻结",
+    "head": "3612d197e770a9540da9472b5916611918257058",
     "evidence": "https://github.com/styayur/glyphibe/pull/70"
+  },
+  "styayur/glyphibe#71": {
+    "evidence": "https://github.com/styayur/glyphibe/pull/71",
+    "head": "7e60598c783de27ca6469bb9e08942a98e0a31ef",
+    "category": "BLOCKED",
+    "reason": "将 RMCP 3.9.0 适配的宏固定在 3.12.0，阻止间接升级至需要 reject_cursor 的版本",
+    "blocker": "手动清单任务的令牌使用范围及宏约束待独立复核，#70 的恢复工作尚未完成",
+    "resume": "复核只读令牌边界及完整生成物，跨平台 CI、实际 MCP 调用与扫描通过，协调 #70 的恢复顺序",
+    "next": "核对运行 49992730284 的 789 项清单和六份审计，保留失败运行 49992109512。此修复不授权发布"
   },
   "styayur/musical-spinningtop#33": {
     "category": "DEFERRED",
@@ -160,6 +169,15 @@
     "next": "对照原图逐项核对不同渲染器输出",
     "head": "b43c6b497b1649fbcf171141ce2a489f37b2ea3f",
     "evidence": "https://github.com/styayur/musical-spinningtop/pull/33"
+  },
+  "styayur/publishing-workbench#33": {
+    "evidence": "https://github.com/styayur/publishing-workbench/pull/33",
+    "head": "671c3c1bf96469ba4e37b9341163ef3ad445210a",
+    "category": "ACTIVE",
+    "reason": "保留 Atelier 的编辑、授权来源、修订及导出审阅开发",
+    "blocker": "Garden 环境与人工体验验收仍待补齐",
+    "resume": "当前版本通过 Windows、Garden 及人工验收",
+    "next": "核对 Windows 上的文件锁回归，验证授权来源、版本绑定和导出脱敏"
   },
   "styayur/purqiek#3": {
     "category": "RESEARCH",
@@ -193,9 +211,18 @@
     "reason": "更新渲染器和编辑器依赖",
     "blocker": "渲染器预期 11.16.1 实得 11.17.2，Tauri API 与原生端错配",
     "resume": "渲染安全回归及 Windows 构建都通过",
-    "next": "单独复核渲染器，配对桌面 API 和 dialog 版本",
+    "next": "扣除 #59 后单独复核渲染器，配对升级桌面 API 和 dialog",
     "head": "166838c7610aff87f99409d473621e9708912ead",
     "evidence": "https://github.com/styayur/rhizomaybor/actions/runs/49738186972/job/153220260590"
+  },
+  "styayur/rhizomaybor#59": {
+    "evidence": "https://github.com/styayur/rhizomaybor/pull/59",
+    "head": "c2f9e01f8d40bdedc749591b5ab03664091263c8",
+    "category": "DEFERRED",
+    "reason": "从 #58 拆出 Node、React 类型和 tsx 补丁，保持渲染器和 Tauri 版本",
+    "blocker": "PR 检查通过，合并到主线将触发 Pages 发布",
+    "resume": "取得部署授权，重新确认必要检查和主线差异",
+    "next": "合入后重算 #58，单独验证 Muya 及渲染器约束"
   },
   "styayur/siny#22": {
     "category": "BLOCKED",
@@ -265,7 +292,7 @@
     "reason": "评估 Rust 依赖升级",
     "blocker": "glib 从带回补的 0.18.5 跳到 0.22.11，优化回归断言失败",
     "resume": "回补及来源验证通过、补跑取消项",
-    "next": "隔离 GTK 图变化，配套核对 Tauri 版本",
+    "next": "扣除 #98 拆出的 25 项补丁，隔离 GTK 依赖图变动，配套核对 Tauri 版本",
     "head": "dc1cb20f844be4b1cba1257af05815ea9a5fd342",
     "evidence": "https://github.com/styayur/vextessera/actions/runs/49564617476/job/152613301866"
   },
@@ -274,9 +301,18 @@
     "reason": "评估前端依赖升级",
     "blocker": "JSXGraph 显式安全评审未完成，构建失败",
     "resume": "安全复核通过且前端及 Windows 构建通过",
-    "next": "拆分 JSXGraph，保留现有校验",
+    "next": "扣除 #98 中 fflate 和 Prettier 后独立复核 JSXGraph 安全约束及 Tauri 前后端",
     "head": "33ebcb81a72cd3a7680fa9b0b7240889d9a9c499",
     "evidence": "https://github.com/styayur/vextessera/actions/runs/49564776223/job/152613857269"
+  },
+  "styayur/vextessera#98": {
+    "evidence": "https://github.com/styayur/vextessera/pull/98",
+    "head": "34c5e75fb4c6783b9a20513d5946e5d38d47443d",
+    "category": "DEFERRED",
+    "reason": "拆出 #96 和 #97 的兼容更新，保留 GLib 回补、JSXGraph 及 Tauri 版本",
+    "blocker": "PR 检查通过，合并到主线将触发 Pages 发布",
+    "resume": "取得部署授权，确认最新主线和必要检查",
+    "next": "授权后合入并让 Dependabot 重算两个原分组，复核优化模式回归"
   },
   "styayur/whinset#32": {
     "category": "DEFERRED",
