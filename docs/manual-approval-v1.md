@@ -1,5 +1,7 @@
 # Manual approval protocol v1
 
+> Historical protocol for interpreting archived evidence. For current merge controls, see the [native lifecycle](native-governance-lifecycle.md).
+
 R3 and R4 changes are never auto-merged. The required `Portfolio Evidence Gate / verify` check remains red while a manual decision is absent or rejected, and can turn green only after an authenticated maintainer decision is bound to the exact PR, head SHA, base SHA, diff digest and risk tier.
 
 ## Authenticated input
