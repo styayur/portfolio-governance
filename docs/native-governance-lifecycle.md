@@ -83,3 +83,33 @@ Keep failed experiments reachable. Before closing an overlapping PR, verify
 ancestry or compare the affected files and link the surviving evidence.
 Check the actual base, rulesets, CodeQL configurations and Pages source before
 merging. A neutral scan with missing configurations requires investigation.
+
+## Recover denied audit reads
+
+Use the same run's `app-permissions.json` and `app-permission-gaps.json`.
+The latter groups observed denials. The inventory retains every original
+error and still fails incomplete collection. Missing optional permissions
+without a matching denial do not justify a grant.
+
+| Read-only repository permission | Token field | Evidence |
+| --- | --- | --- |
+| Administration | `administration` | Branch protection, Actions permissions and default CodeQL setup |
+| Code scanning alerts | `security_events` | Alerts and analyses |
+| Dependabot alerts | `vulnerability_alerts` | Open dependency alerts |
+| Secret scanning alerts | `secret_scanning_alerts` | Open secret alerts |
+
+For `UNAVAILABLE`, compare the [App registration](https://github.com/settings/apps)
+and [installed App](https://github.com/settings/installations). Request only
+the matching read access under Permissions & events. The installation owner
+must approve new permissions. For `REQUESTED_BUT_DENIED` verify the selected
+repositories, feature availability and endpoint requirements before changing
+any grant. Investigate unknown endpoints separately. Never substitute a
+personal token in the workflow.
+
+Rerun Portfolio audit on main. Verify the new requested permissions and
+endpoint results, including CodeQL coverage at the default branch SHA.
+An empty denial report alone cannot certify complete collection. Keep
+missing scans and feature errors visible even after access is fixed.
+
+[Endpoint permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps)
+and [installation approval](https://docs.github.com/en/apps/maintaining-github-apps/modifying-a-github-app-registration)
