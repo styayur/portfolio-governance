@@ -1,5 +1,7 @@
 # Evidence Gate v0.2
 
+> Historical protocol for interpreting archived evidence. For current merge controls, see the [native lifecycle](native-governance-lifecycle.md).
+
 ## Guarantees
 
 - Exact base SHA, head SHA and diff digest are bound across risk, static review and AI review evidence.

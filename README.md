@@ -1,6 +1,8 @@
 # Portfolio Governance
 
-Cross-repository notes for public repositories under `styayur`.
+Maintenance policies, audit tools and CI checks for public repositories owned by [styayur](https://github.com/styayur).
+
+[简体中文](README.zh-CN.md) · [Repository admission](docs/repository-admission.md) · [Documentation](docs/documentation.md) · [Automation](docs/automation.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [MIT license](LICENSE)
 
 Ordinary merge control is native GitHub CI, rulesets, Dependabot, and auto-merge. This repository does not provide a required Evidence Gate or a model review.
 
