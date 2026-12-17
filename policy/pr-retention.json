@@ -125,23 +125,14 @@
     "head": "c483f1cebd8283ef7b71159da395ff05ded4ac14",
     "evidence": "https://github.com/styayur/gitpad-plus/pull/28"
   },
-  "styayur/glyphibe#60": {
-    "category": "BLOCKED",
-    "reason": "评估 Rust 依赖图",
-    "blocker": "rmcp-macros 3.15.0 与当前 rmcp 接口不符，另有许可及打包失败",
-    "resume": "MCP 编译、三平台和原生许可全部通过",
-    "next": "拆分宏与运行库并核实 GLib、Tauri 和库存变化",
-    "head": "b87fc02958b00c7f8afc1ee241701440bf2beddf",
-    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49819140406/job/153496426326"
-  },
   "styayur/glyphibe#64": {
     "category": "BLOCKED",
     "reason": "复核桌面依赖升级",
-    "blocker": "许可库存过期，Tauri CLI 改变要求更新原生打包证据",
+    "blocker": "原生 rebase 已解除冲突。JS API 2.13.0 与原生端 2.12.5 次版本错配。CLI 2.13.1 需要重做 Windows 打包证据，库存也未同步",
     "resume": "库存、打包及 macOS 通过",
     "next": "将 CLI 从前端升级中拆出，核实原生声明",
-    "head": "838fc9ac0dc29c1462da68bb0525cc5fcba13649",
-    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49818865797/job/153495462277"
+    "head": "6ebe9907a9d882a82dce499226c969ce73d9ce0d",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49979831074/job/154058012386"
   },
   "styayur/glyphibe#67": {
     "category": "BLOCKED",
@@ -151,6 +142,24 @@
     "next": "按当前提交确认最终结果并复查无冲突和审批阻塞，再处理补丁更新",
     "head": "7f7991569b9cc0bc72dae428eef2355d19171fec",
     "evidence": "https://github.com/styayur/glyphibe/pull/67/checks?sha=7f7991569b9cc0bc72dae428eef2355d19171fec"
+  },
+  "styayur/glyphibe#69": {
+    "category": "BLOCKED",
+    "reason": "复核 #60 关闭后新建的 Cargo 组合更新，保留 tree-sitter 0.27.3 及桌面端升级线索",
+    "blocker": "rmcp-macros 3.15.0 调用本地 rmcp 3.9.0 缺少的 reject_cursor，编译报 E0425。GLib 0.18.5 补丁未使用，解析至注册表 0.22.11，清单未更新",
+    "resume": "独立验证回补或等效上游修复、宏接口、Tauri 双端及库存，完整 CI 通过",
+    "next": "将 tree-sitter、GLib、RMCP、桌面和其他叶依赖分批验证，保留回归样本",
+    "head": "bc3d6631a8610e7356a511610ab56bd0c627907a",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49979318439/job/154056315146"
+  },
+  "styayur/glyphibe#70": {
+    "category": "BLOCKED",
+    "reason": "记录 #68 在 R4 授权完成前由原生自动合并的事件，冻结 Assurance II 发布",
+    "blocker": "既有检查无法补齐维护者审核，自动合并限制仍在草稿中",
+    "resume": "维护者决定如何重新审查 #68，R4 授权和全部发行验收独立完成",
+    "next": "复核 #68 原始差异、安装生命周期及自动合并分支限制，保持发行冻结",
+    "head": "e0e40a09887abaeadb67ca3550058a31f112720f",
+    "evidence": "https://github.com/styayur/glyphibe/pull/70"
   },
   "styayur/musical-spinningtop#33": {
     "category": "DEFERRED",
