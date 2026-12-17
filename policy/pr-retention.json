@@ -81,11 +81,11 @@
     "evidence": "https://github.com/styayur/codeforge-engine/pull/89"
   },
   "styayur/codeforge-engine#96": {
-    "evidence": "https://github.com/styayur/codeforge-engine/pull/96",
+    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49995060882/job/154107613404",
     "head": "4d5223e40466507495aa5b51d197ef905bf833d8",
     "category": "BLOCKED",
     "reason": "评估 #95 之外的 Rust 更新",
-    "blocker": "Rust 1.90 检查失败。tauri 2.13.1 要求 1.92，tauri-plugin-dialog 2.9.0 要求 1.94",
+    "blocker": "41 个包要求更高 Rust 版本。tauri 2.13.1 要求 1.92，tauri-plugin-dialog 2.9.0 要求 1.94",
     "resume": "Rust 1.90、双平台构建和原生绑定回归通过",
     "next": "与 #97 联测 Tauri 迁移。保留 GLib 回补及 1.90 下限，单独验证与桌面无关的依赖"
   },
@@ -172,7 +172,7 @@
   },
   "styayur/publishing-workbench#33": {
     "evidence": "https://github.com/styayur/publishing-workbench/pull/33",
-    "head": "17de9d66378578aea52495ae9fe0716736b18c05",
+    "head": "671c3c1bf96469ba4e37b9341163ef3ad445210a",
     "category": "ACTIVE",
     "reason": "保留 Atelier 的编辑、授权来源、修订及导出审阅开发",
     "blocker": "Garden 环境与人工体验验收仍待补齐",
