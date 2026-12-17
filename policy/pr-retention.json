@@ -38,7 +38,7 @@
   "styayur/Skimmer-Scraper#121": {
     "category": "RESEARCH",
     "reason": "保留 Morphogenesis 的跨世界实验与失败证据",
-    "blocker": "按 #125 合并后的主线复核，仍有 29 个冲突文件，输入、飞行和地形逻辑与新版交叉",
+    "blocker": "按 #126 合并后的主线复核，29 个文件仍有冲突，涉及输入、飞行、渲染和地形逻辑",
     "resume": "独立回放能复现实验结论，已发布功能、性能和跨仓包身份保持兼容",
     "next": "先对照 #125 的通道和图鉴，按独立功能移植缺失部分，保留原始提交、回放及 v0.16.0 的基线",
     "head": "60bb8a0366fa4685911db4e665a35b777b5b5797",
@@ -49,9 +49,9 @@
     "reason": "完整保留 #119 的更新，已在 #125 合并后的主线上重建 125 条依赖记录，并验证 V2Wpro RC6 的归档完整性",
     "blocker": "三个 Jielliuq 包仍各锁 BVH 0.10.0，顶层改用 0.10.1。多实例场景与实际设备输入仍缺组合验收",
     "resume": "新提交的 CI、完整扫描、Windows 安装及跨仓回放通过，且图形与实际输入证据齐备",
-    "next": "按新提交核对十个分片、回放、目标平台和安装烟测，再验证新地形跨区域控制和 BVH 对象互操作",
+    "next": "保留六个历史版本安装路径及十个分片的通过证据。按 #126 修复后的主线复测黑屏回放、控制器与 BVH 互操作",
     "head": "6e97066e1d2c508da3c9e0f67e993271c0e7d45e",
-    "evidence": "https://github.com/styayur/Skimmer-Scraper/actions/runs/49977656695"
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/actions/runs/49980418410"
   },
   "styayur/V2Wpro#18": {
     "category": "ACTIVE",
@@ -134,23 +134,14 @@
     "head": "6ebe9907a9d882a82dce499226c969ce73d9ce0d",
     "evidence": "https://github.com/styayur/glyphibe/actions/runs/49979831074/job/154058012386"
   },
-  "styayur/glyphibe#67": {
-    "category": "BLOCKED",
-    "reason": "保留 #61、#62 两项补丁升级。在 #68 合并后重建清单、SPDX 和许可通知，本地核对 789 条记录",
-    "blocker": "组合提交需核对四种语言扫描、三平台构建和目标依赖审计",
-    "resume": "主线一致，所有必需作业、前端、扩展、Windows 桌面、CodeQL 和许可证检查通过",
-    "next": "按当前提交确认最终结果并复查无冲突和审批阻塞，再处理补丁更新",
-    "head": "7f7991569b9cc0bc72dae428eef2355d19171fec",
-    "evidence": "https://github.com/styayur/glyphibe/pull/67/checks?sha=7f7991569b9cc0bc72dae428eef2355d19171fec"
-  },
   "styayur/glyphibe#69": {
     "category": "BLOCKED",
     "reason": "复核 #60 关闭后新建的 Cargo 组合更新，保留 tree-sitter 0.27.3 及桌面端升级线索",
-    "blocker": "rmcp-macros 3.15.0 调用本地 rmcp 3.9.0 缺少的 reject_cursor，编译报 E0425。GLib 0.18.5 补丁未使用，解析至注册表 0.22.11，清单未更新",
+    "blocker": "Dependabot 已解决锁文件冲突，三份改动文件未变。新提交仍报 E0425，宏要求 reject_cursor 而 rmcp 3.9.0 不提供。GLib 本地补丁未使用，许可库存待重建",
     "resume": "独立验证回补或等效上游修复、宏接口、Tauri 双端及库存，完整 CI 通过",
     "next": "将 tree-sitter、GLib、RMCP、桌面和其他叶依赖分批验证，保留回归样本",
-    "head": "bc3d6631a8610e7356a511610ab56bd0c627907a",
-    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49979318439/job/154056315146"
+    "head": "1df04de32b4f8b471b865df3ade9f7f9b5c9badf",
+    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49982230492/job/154065770748"
   },
   "styayur/glyphibe#70": {
     "category": "BLOCKED",
