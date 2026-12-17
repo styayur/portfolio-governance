@@ -37,30 +37,21 @@
   },
   "styayur/Skimmer-Scraper#121": {
     "category": "RESEARCH",
-    "reason": "保留旧版跨世界玩法实验与失败数据",
-    "blocker": "与稳定分支存在冲突，#125 已在稳定版上引入部分相似通道",
-    "resume": "逐项核对环门、分流、天空生物与原始失败样本并验证完整迁移",
-    "next": "以 #125 为迁移比较对象，保留旧分支及两个卷上的实验档案",
+    "reason": "保留 Morphogenesis 的跨世界实验与失败证据",
+    "blocker": "按 #125 合并后的主线复核，仍有 29 个冲突文件，输入、飞行和地形逻辑与新版交叉",
+    "resume": "独立回放能复现实验结论，已发布功能、性能和跨仓包身份保持兼容",
+    "next": "先对照 #125 的通道和图鉴，按独立功能移植缺失部分，保留原始提交、回放及 v0.16.0 的基线",
     "head": "60bb8a0366fa4685911db4e665a35b777b5b5797",
     "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/121"
   },
   "styayur/Skimmer-Scraper#124": {
     "category": "BLOCKED",
-    "reason": "在稳定分支重建 125 条锁定依赖记录并保留 #119 修改",
-    "blocker": "三个 Jielliuq 包仍各锁 0.10.0，顶层 BVH 升至 0.10.1，#125 正在改跨仓包",
-    "resume": "确认多个 BVH 实例与新地形协同、实际输入及图形回归",
-    "next": "Windows 49972284779、Linux 49972292191 和十个分片已通过，配合 #125 重新核对包身份及飞行回放",
-    "head": "a5fc79d822977a9cdd5cbb5e7cc8250fce20ed17",
-    "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/124"
-  },
-  "styayur/Skimmer-Scraper#125": {
-    "category": "ACTIVE",
-    "reason": "保留稳定版上新建的 Emergence 通道、图鉴、V2Wpro 3777488 及原 Jielliuq 求解器",
-    "blocker": "完整干净构建、真实输入设备及主线安装记录未验收，#124 同改锁文件",
-    "resume": "跨仓复建、十个分片、Windows 安装和录制通过",
-    "next": "保留 0.16.0 在线版本，逐项核对 #121 尚未迁入内容和 #124 依赖，禁止提前发布",
-    "head": "4bdd0d3786ed175dc2663ba10aa34a59fd5e4920",
-    "evidence": "https://github.com/styayur/Skimmer-Scraper/pull/125"
+    "reason": "完整保留 #119 的更新，已在 #125 合并后的主线上重建 125 条依赖记录，并验证 V2Wpro RC6 的归档完整性",
+    "blocker": "三个 Jielliuq 包仍各锁 BVH 0.10.0，顶层改用 0.10.1。多实例场景与实际设备输入仍缺组合验收",
+    "resume": "新提交的 CI、完整扫描、Windows 安装及跨仓回放通过，且图形与实际输入证据齐备",
+    "next": "按新提交核对十个分片、回放、目标平台和安装烟测，再验证新地形跨区域控制和 BVH 对象互操作",
+    "head": "6e97066e1d2c508da3c9e0f67e993271c0e7d45e",
+    "evidence": "https://github.com/styayur/Skimmer-Scraper/actions/runs/49977656695"
   },
   "styayur/V2Wpro#18": {
     "category": "ACTIVE",
@@ -143,24 +134,6 @@
     "head": "b87fc02958b00c7f8afc1ee241701440bf2beddf",
     "evidence": "https://github.com/styayur/glyphibe/actions/runs/49819140406/job/153496426326"
   },
-  "styayur/glyphibe#61": {
-    "category": "BLOCKED",
-    "reason": "独立更新 android_system_properties",
-    "blocker": "Cargo.lock 对应的许可库存过期，macOS 未完成",
-    "resume": "库存核对并跑完矩阵",
-    "next": "先在 #67 核对完整覆盖和当前检查，再处理原分支。先独立更新清单，#60 移除该包不等于已覆盖",
-    "head": "d58eb3585040cee2dcfaaac01df7e71fe479c468",
-    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49817998946/job/153492388289"
-  },
-  "styayur/glyphibe#62": {
-    "category": "BLOCKED",
-    "reason": "独立更新 chrono",
-    "blocker": "Cargo.lock 对应的许可库存过期，macOS 未完成",
-    "resume": "库存与全平台 CI 通过",
-    "next": "先在 #67 核对完整覆盖和当前检查，再处理原分支。单独核对日期行为和声明，勿假设 #60 已覆盖",
-    "head": "e84b20b9ceaca403357cace4ecadf15e69e2b188",
-    "evidence": "https://github.com/styayur/glyphibe/actions/runs/49818002445/job/153492402721"
-  },
   "styayur/glyphibe#64": {
     "category": "BLOCKED",
     "reason": "复核桌面依赖升级",
@@ -172,21 +145,12 @@
   },
   "styayur/glyphibe#67": {
     "category": "BLOCKED",
-    "reason": "保留 #61、#62 的两项 Rust 库升级并绑定 790 条依赖记录",
-    "blocker": "#68 同时改 Cargo.lock、清单哈希和 SPDX 命名空间，直接合并将使另一支出现冲突",
-    "resume": "确定先后顺序并在共同基线上按锁文件重建两份库存，完整 CI 通过",
-    "next": "优先保留活跃的 #68 改动，基线稳定后同步本分支并复核三平台证据",
-    "head": "303953e083dc13f66b5b3aba544c97b792809fc2",
-    "evidence": "https://github.com/styayur/glyphibe/pull/67"
-  },
-  "styayur/glyphibe#68": {
-    "category": "ACTIVE",
-    "reason": "保留会话隔离、私密渲染缓存、键盘交互及查询索引修复",
-    "blocker": "与 #67 同改生成清单，原生生命周期和发布前交互未完成",
-    "resume": "库存与实际锁文件匹配，平台矩阵和交互通过",
-    "next": "审查索引冷启动尾部和授权取消证据，保留 #67 的升级输入",
-    "head": "304ca7edcd3c3f160480bfc084e6e44feabe3ca3",
-    "evidence": "https://github.com/styayur/glyphibe/pull/68"
+    "reason": "保留 #61、#62 两项补丁升级。在 #68 合并后重建清单、SPDX 和许可通知，本地核对 789 条记录",
+    "blocker": "组合提交需核对四种语言扫描、三平台构建和目标依赖审计",
+    "resume": "主线一致，所有必需作业、前端、扩展、Windows 桌面、CodeQL 和许可证检查通过",
+    "next": "按当前提交确认最终结果并复查无冲突和审批阻塞，再处理补丁更新",
+    "head": "7f7991569b9cc0bc72dae428eef2355d19171fec",
+    "evidence": "https://github.com/styayur/glyphibe/pull/67/checks?sha=7f7991569b9cc0bc72dae428eef2355d19171fec"
   },
   "styayur/musical-spinningtop#33": {
     "category": "DEFERRED",
@@ -196,15 +160,6 @@
     "next": "对照原图逐项核对不同渲染器输出",
     "head": "b43c6b497b1649fbcf171141ce2a489f37b2ea3f",
     "evidence": "https://github.com/styayur/musical-spinningtop/pull/33"
-  },
-  "styayur/publishing-workbench#32": {
-    "category": "ACTIVE",
-    "reason": "保留 Digital Garden 构建校验及授权输入绑定",
-    "blocker": "历史提交 7a23bd94 和 f98384a0 在第二 Windows 身份的日志 ACL 验证失败，需当前权限和桌面人工验收",
-    "resume": "现行 Windows 双身份测试、构建与实际授权回归齐备",
-    "next": "分开核实两项 Windows 作业与预期跳过的草稿自动合并，保存失败证据",
-    "head": "b3226f10cca4b4f5c01bcfebe5a0b87572e7f636",
-    "evidence": "https://github.com/styayur/publishing-workbench/pull/32"
   },
   "styayur/purqiek#3": {
     "category": "RESEARCH",
@@ -226,12 +181,12 @@
   },
   "styayur/purqiek#8": {
     "category": "DEFERRED",
-    "reason": "将三个扫描步骤统一至 4.39.6 并按组更新",
-    "blocker": "CodeQL 主版本升级需维护者兼容性决策",
-    "resume": "扫描、SARIF 通过并确认主版本迁移",
-    "next": "核实 Dependabot 分组后单独批准",
+    "reason": "统一 CodeQL 的 init、autobuild 和 analyze 固定提交，并合并后续更新分组",
+    "blocker": "四项检查通过，Pages 路径不匹配。按治理策略，CodeQL 从 v3 升到 v4 还需维护者作主版本决策",
+    "resume": "维护者确认主版本兼容性且当前提交仍满足所有检查",
+    "next": "核对同一补丁版本的运行时差异及 SARIF 结果，保持两条 RC 开发线独立",
     "head": "aa49c57761d20b625238fdee5b2ed2d61b1fd46a",
-    "evidence": "https://github.com/styayur/purqiek/pull/8"
+    "evidence": "https://github.com/styayur/purqiek/runs/153557591853"
   },
   "styayur/rhizomaybor#58": {
     "category": "BLOCKED",
@@ -298,12 +253,12 @@
   },
   "styayur/vextessera#92": {
     "category": "BLOCKED",
-    "reason": "保留新增索引记录及手动补齐的八项 CI",
-    "blocker": "同一提交独立 CI 八项成功，PR 仍显示受阻，主线推送会发布 Pages",
-    "resume": "确认 GitHub 对三项必需状态的认定及部署授权",
-    "next": "保留运行 49973159593 的八项验证证据，核对索引时效并在部署获批后复核必需状态",
+    "reason": "保留自动生成的检索索引和质量基准",
+    "blocker": "独立调度的八项作业已通过。PR 视图仍缺 Rust、前端和 Windows 三项必需状态，合并还会触发 Pages",
+    "resume": "检索快照复核完成，三项必需状态在 PR 上通过，部署获得授权",
+    "next": "对照检索基准和原始数据，验证后续索引生成是否能触发 PR 检查，保留现行门禁",
     "head": "1b1f728cc87b81b0e4a55eec9fa3f65d06388b7f",
-    "evidence": "https://github.com/styayur/vextessera/pull/92"
+    "evidence": "https://github.com/styayur/vextessera/actions/runs/49973159593"
   },
   "styayur/vextessera#96": {
     "category": "BLOCKED",
