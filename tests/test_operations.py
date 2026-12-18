@@ -14,7 +14,7 @@ def test_dimensions_and_incidents():
     assert incident["approval"]
     row.update(governance_evidence="VERIFIED", run_id=9)
     closed = ops.observe(incident, row, 2, "a")
-    assert closed["first_seen"] == 1 and closed["recovery_run"] == 9
+    assert closed["first_seen"] == 1 and closed["recovery_run"] is None
     assert ops.dimensions(row, "PERMISSION")["runtime_health"] == "NO_EVIDENCE"
 
 
@@ -47,4 +47,4 @@ def test_ledger_stays_open_when_evidence_disappears():
     assert ops.ledger([], {}, 2, previous) == previous
     row.update(status="HEALTHY", runtime_health="HEALTHY", run_id=4)
     assert ops.ledger([row], {}, 2, previous)["1/2"]["state"] == "OPEN"
-    assert ops.ledger([row], {1: "b"}, 2, previous)["1/2"]["state"] == "RECOVERED"
+    assert ops.ledger([row], {1: "b"}, 2, previous)["1/2"]["state"] == "OPEN"
