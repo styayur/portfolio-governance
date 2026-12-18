@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private incident record v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "incident_id",
+    "repository_id",
+    "workflow_id",
+    "fault_fingerprint",
+    "created_at",
+    "first_seen",
+    "last_seen",
+    "affected_head",
+    "workflow_revision",
+    "policy_revision",
+    "runtime_health",
+    "governance_evidence",
+    "remediation_state",
+    "autonomy_state",
+    "attempts",
+    "retry_budget",
+    "retry_after",
+    "repair_pr",
+    "authorization_scope",
+    "breaker_state",
+    "recovery_evidence",
+    "fault",
+    "run_id"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "repository_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "workflow_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "fault_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "first_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "last_seen": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "affected_head": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "workflow_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "policy_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "runtime_health": {
+      "type": "string",
+      "minLength": 1
+    },
+    "governance_evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remediation_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "autonomy_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "retry_budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "retry_after": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "repair_pr": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "authorization_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "breaker_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recovery_evidence": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "fault": {
+      "enum": [
+        "BUILD_REGRESSION",
+        "DEPENDENCY_FAILURE",
+        "LICENSE_FAILURE",
+        "PERMISSION_DENIED",
+        "PLATFORM_TEMPORARY",
+        "POLICY_FAILURE",
+        "RATE_LIMIT",
+        "SECURITY_FAILURE",
+        "STALE_HEAD",
+        "TEST_REGRESSION",
+        "TRANSIENT_NETWORK",
+        "UNKNOWN"
+      ]
+    },
+    "run_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan": {
+      "type": "object"
+    },
+    "branch_commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    }
+  }
+}
