@@ -2,6 +2,11 @@
 """Collect public portfolio evidence using read-only GitHub API requests."""
 
 import argparse
+import time
+if __package__:
+    from .operations import POLICY
+else:
+    from operations import POLICY
 import base64
 from collections import Counter
 from datetime import datetime, timezone
@@ -136,8 +141,20 @@ def run_gh(args):
         return api_error(f"Invalid GitHub JSON response: {exc}", "INVALID_RESPONSE")
 
 
+_remaining_reads = POLICY["network"]["extra_reads_per_process"]
+
+
 def gh_json(args, paginate=False, collection=None):
-    pages = run_gh([*args, *(["--paginate"] if paginate else [])])
+    global _remaining_reads
+    command = [*args, *(["--paginate"] if paginate else [])]
+    pages = run_gh(command)
+    if (is_error(pages) and pages.get("_category") in ("TIMEOUT", "SERVICE")
+            and _remaining_reads > 0 and POLICY["network"]["retry_per_incident"] > 0
+            and len(args) == 1 and args[0].startswith(("repos/", "users/", "search/"))
+            and not paginate):
+        _remaining_reads -= 1
+        time.sleep(POLICY["network"]["cooldown_seconds"])
+        pages = run_gh(command)
     if is_error(pages):
         return pages
     if not pages:
@@ -526,12 +543,14 @@ def audit_repository(repository):
     community = read("community", "/community/profile", required={"health_percentage": int})
     dependabot = read("dependabot", "/dependabot/alerts?state=open&per_page=100", True)
     secret_scanning = read("secret_scanning", "/secret-scanning/alerts?state=open&per_page=100", True)
-    if isinstance(secret_scanning, list):
-        # The endpoint returns literal credentials alongside alert metadata.
-        secret_scanning = [{key: value for key, value in alert.items() if key != "secret"}
-                           for alert in secret_scanning]
-        evidence["secret_scanning"] = secret_scanning
     code_scanning = read("code_scanning", "/code-scanning/alerts?state=open&per_page=100", True)
+    # Never persist alert bodies, nested metadata or upstream error text.
+    for key, result in (("secret_scanning", secret_scanning), ("dependabot", dependabot),
+                        ("code_scanning", code_scanning)):
+        if is_error(result):
+            result["_error"] = "Alert collection unavailable"
+        else:
+            evidence[key] = count_or_error(result)
     setup = read("codeql_default_setup", "/code-scanning/default-setup", required={"state": str})
     if not is_error(setup) and (
         setup["state"] not in {"configured", "not-configured"}

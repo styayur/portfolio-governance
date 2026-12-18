@@ -7,6 +7,7 @@ import time
 
 from pathlib import Path
 
+from operations import POLICY
 from audit_portfolio import OWNER, gh_json, is_error, public_repository
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -127,8 +128,8 @@ def describe(content):
 
 
 # Only initialize empty Status. Other fields and existing human decisions are immutable.
-MAX_ITEMS = 20
-MAX_FIELDS = 20
+MAX_ITEMS = POLICY["projects"]["items"]
+MAX_FIELDS = POLICY["projects"]["fields"]
 
 
 def authorized():

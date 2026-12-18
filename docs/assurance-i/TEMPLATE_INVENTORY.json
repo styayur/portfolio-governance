@@ -1,0 +1,478 @@
+[
+  {
+    "repo": "calligra",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      358825893,
+      358843818
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "codeforge-engine",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      372215552
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "codex-mode-switcher",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "developer-security-workspace",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      367536446
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "fitimart",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      355015395,
+      410182505
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "gitpad-plus",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      405748769
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "glyphibe",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "b5d5e2ff311d9a2932eab678dbfe710e73bc6afb61ea5dccbe48f3a92db421b5",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "gtk-rs-core",
+    "archived": false,
+    "fork": true,
+    "mode": "HOLD"
+  },
+  {
+    "repo": "ipa-first-tts",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "Jielliuq",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      435736417
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "LGXT-Assistant",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      394410974,
+      423677239,
+      364822699,
+      394391931,
+      362691627
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "local-context-engine",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      372011493
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "musical-spinningtop",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      366267709
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "mzk",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "mzkpi",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": []
+  },
+  {
+    "repo": "Nickspeare",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      411154352,
+      371472147,
+      366708583
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "ogleans",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      410169044
+    ],
+    "template": "38c824e0f87aad773c0c8d3b68e4bec4496e8b61ed7e25af0429df235ab7ca24",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "OmniRoute-PS",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "OPin",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      452378929
+    ]
+  },
+  {
+    "repo": "pearlite727",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      436594014
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "petite-grace",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      412357498
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "portfolio-governance",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "fdfc0396a0d97f82e2d7996af9cdfaa0f559ca43c394b8560496dea00cffc267",
+    "oid_guard": false,
+    "trust_marker": false,
+    "active": true
+  },
+  {
+    "repo": "publishing-workbench",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "purqiek",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      450055165,
+      450055166
+    ]
+  },
+  {
+    "repo": "rhizomaybor",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      409314777,
+      409314778
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "ripple",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "sherpa-onnx",
+    "archived": false,
+    "fork": true,
+    "mode": "HOLD"
+  },
+  {
+    "repo": "siny",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      423812282
+    ]
+  },
+  {
+    "repo": "Skimmer-Scraper",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      411032490,
+      433507194,
+      433752587
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "styayur",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "styayur.github.io",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      353740262
+    ],
+    "template": "8a9bef42d692841a48867eb6d96015920dc1ae1a01aa8a577fee9c9fe1349c6c",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "terics",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      448490250,
+      407673616,
+      407673618
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "three-mesh-bvh",
+    "archived": false,
+    "fork": true,
+    "mode": "HOLD"
+  },
+  {
+    "repo": "TinySTT",
+    "archived": true,
+    "fork": false,
+    "mode": "HOLD"
+  },
+  {
+    "repo": "TinyTTS",
+    "archived": true,
+    "fork": false,
+    "mode": "HOLD"
+  },
+  {
+    "repo": "trucli",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      394319203
+    ]
+  },
+  {
+    "repo": "V2Wpro",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      432341864
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "vextessera",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      369283963,
+      370081148
+    ],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "whinset",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      371469131,
+      362743010
+    ],
+    "template": "38c824e0f87aad773c0c8d3b68e4bec4496e8b61ed7e25af0429df235ab7ca24",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "wumen",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": []
+  },
+  {
+    "repo": "wutnet",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [],
+    "template": "d57bece575d4591afd671b46df5c66d98c06c0acd37d08bdbe42f8f7298ac08e",
+    "oid_guard": true,
+    "trust_marker": true,
+    "active": true
+  },
+  {
+    "repo": "zakruor",
+    "archived": false,
+    "fork": false,
+    "mode": "HOLD",
+    "release_review": [
+      450050315,
+      450050316
+    ]
+  }
+]

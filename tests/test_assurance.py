@@ -1,0 +1,42 @@
+import copy
+import sys
+from pathlib import Path
+import pytest
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import operations as ops
+
+
+def test_budget():
+    for key in ops.POLICY:
+        changed = copy.deepcopy(ops.POLICY)
+        del changed[key]
+        with pytest.raises(ValueError):
+            ops.validate(changed)
+    for extra in (dict(extra=True), dict(ci_reruns=False), dict(global_daily=1),
+                  dict(write_repositories=["example"]), dict(merge_requirements=[])):
+        with pytest.raises(ValueError):
+            ops.validate(dict(ops.POLICY, **extra))
+
+
+def test_verified_rerun():
+    head = "a" * 40
+    proof = dict(run_id=4, repository_id=1, workflow_id=2, job="test", branch="main",
+                 sha=head, workflow_revision=head, policy_revision=ops.REVISION,
+                 fault="TRANSIENT_NETWORK", app_id=15368, event="push", attempt=1,
+                 conclusion="failure", completed="2026-01-01T00:00:00Z")
+    row = dict(status="FAILED", runtime_health="FAILED", governance_evidence="VERIFIED",
+               run_id=4, repository_id=1, workflow_id=2, sha=head, proof=proof)
+    prior = ops.observe(None, row, 1, head)
+    success = dict(proof, conclusion="success", attempt=2, latest=True, job_verified=True,
+                   definition_verified=True, permissions_clear=True, security_clear=True,
+                   started="2026-01-01T00:01:00Z", completed="2026-01-01T00:02:00Z")
+    row.update(status="HEALTHY", outcome="success", runtime_health="HEALTHY", proof=success)
+    assert ops.observe(prior, row, 2, head)["state"] == "RECOVERED"
+    for key in success:
+        broken = dict(success)
+        del broken[key]
+        assert ops.observe(prior, dict(row, proof=broken), 2, head)["state"] == "OPEN"
+    for patch in (dict(attempt=1), dict(started=proof["completed"]), dict(job="other"),
+                  dict(branch="other"), dict(app_id=1), dict(latest=False)):
+        assert not ops.recovered(prior, dict(row, proof=dict(success, **patch)), head)
+    assert not ops.recovered(prior, row, "b" * 40)

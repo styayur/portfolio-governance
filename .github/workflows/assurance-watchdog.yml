@@ -1,0 +1,23 @@
+name: Assurance watchdog
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 16 * * *'
+permissions:
+  actions: read
+  contents: read
+  checks: read
+  pull-requests: read
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Inspect scheduled evidence and bounded shadow sample
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/sentinel.py

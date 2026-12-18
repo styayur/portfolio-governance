@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "mode": "observe",
+  "authorized": [],
+  "revoked": [],
+  "storage": null,
+  "executor": null,
+  "observation": [
+    "portfolio-governance",
+    "ogleans",
+    "whinset"
+  ]
+}

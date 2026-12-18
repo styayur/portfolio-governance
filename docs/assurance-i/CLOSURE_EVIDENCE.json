@@ -1,0 +1,230 @@
+{
+  "original": [
+    {
+      "pr": "calligra103",
+      "merged": "2026-12-18T11:44:39Z",
+      "merge_sha": "2a990df50bfe0fc378fa9917f65f3e906ac2816c",
+      "head_at_R0": "2372c33544638003b0288421e4e334c878c55a3b",
+      "required": [
+        {
+          "context": "api"
+        },
+        {
+          "context": "web"
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "developer-security-workspace73",
+      "merged": "2026-12-18T11:49:42Z",
+      "merge_sha": "7be1959b4c700208dbd8abea9955cdbf9a27039e",
+      "head_at_R0": "7be1959b4c700208dbd8abea9955cdbf9a27039e",
+      "required": [
+        {
+          "context": "frontend-core (ubuntu-latest)"
+        },
+        {
+          "context": "frontend-core (windows-latest)"
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "gitpad-plus44",
+      "merged": "2026-12-18T11:46:27Z",
+      "merge_sha": "14df90efdf50f075f1f93ded01bf399819fe63e5",
+      "head_at_R0": "0e4153f8378ac6f103aebe342a021f27cd527bc8",
+      "required": [
+        {
+          "context": "windows-build",
+          "integration_id": 15368
+        },
+        {
+          "context": "portable",
+          "integration_id": 15368
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "mzk16",
+      "merged": "2026-12-18T11:47:28Z",
+      "merge_sha": "a90476a4657660578eaa0b6a0b1b5af2e5fe9aba",
+      "head_at_R0": "a90476a4657660578eaa0b6a0b1b5af2e5fe9aba",
+      "required": [
+        {
+          "context": "verify (windows-latest, x86_64-pc-windows-msvc, windows-x86_64)",
+          "integration_id": 15368
+        },
+        {
+          "context": "verify (ubuntu-latest, x86_64-unknown-linux-gnu, linux-x86_64)",
+          "integration_id": 15368
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "ogleans50",
+      "merged": "2026-12-18T11:50:49Z",
+      "merge_sha": "568b267333d9fabf4025bc8fec7894e541fb0a13",
+      "head_at_R0": "568b267333d9fabf4025bc8fec7894e541fb0a13",
+      "required": [
+        {
+          "context": "verify",
+          "integration_id": 15368
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "portfolio-governance73",
+      "merged": "2026-12-18T12:04:32Z",
+      "merge_sha": "4c8b246349b15833ec78f5d534a78d3df2910444",
+      "head_at_R0": "4c8b246349b15833ec78f5d534a78d3df2910444",
+      "required": [
+        {
+          "context": "test",
+          "integration_id": 15368
+        },
+        {
+          "context": "security CodeQL",
+          "integration_id": 15368
+        }
+      ],
+      "observed_app": 15368
+    },
+    {
+      "pr": "whinset36",
+      "merged": "2026-12-18T11:55:39Z",
+      "merge_sha": "9152efbfc8c7e8880e62292116343e3ab82730e9",
+      "head_at_R0": "9152efbfc8c7e8880e62292116343e3ab82730e9",
+      "required": [
+        {
+          "context": "windows-powershell"
+        },
+        {
+          "context": "powershell-core"
+        }
+      ],
+      "observed_app": 15368
+    }
+  ],
+  "windows": [
+    {
+      "repo": "portfolio-governance",
+      "workflow": "project-sync",
+      "due": "2026-12-19T01:43:00+00:00",
+      "status": "PENDING",
+      "runs": []
+    },
+    {
+      "repo": "portfolio-governance",
+      "workflow": "portfolio-audit",
+      "due": "2026-12-21T01:23:00+00:00",
+      "status": "PENDING",
+      "runs": []
+    },
+    {
+      "repo": "portfolio-governance",
+      "workflow": "native-automerge",
+      "due": "2026-12-22T02:31:00+00:00",
+      "status": "PENDING",
+      "runs": []
+    },
+    {
+      "repo": "mzk",
+      "workflow": "cargo",
+      "due": "2027-01-01T01:00:00+00:00",
+      "status": "PENDING",
+      "runs": []
+    },
+    {
+      "repo": "developer-security-workspace",
+      "workflow": "cargo",
+      "due": "2027-01-01T01:00:00+00:00",
+      "status": "PENDING",
+      "runs": []
+    }
+  ],
+  "projects": [
+    {
+      "run": 50320688589,
+      "mode": "dry-run",
+      "status": "PASS",
+      "attempted": 0,
+      "confirmed": 0,
+      "read_back": 0,
+      "blocked": 0,
+      "missing_count": 0,
+      "items": 1,
+      "fields": 0,
+      "untouched": 318
+    },
+    {
+      "run": 50320952024,
+      "mode": "dry-run",
+      "status": "PASS",
+      "attempted": 0,
+      "confirmed": 0,
+      "read_back": 0,
+      "blocked": 0,
+      "missing_count": 0,
+      "items": 2,
+      "fields": 0,
+      "untouched": 318
+    },
+    {
+      "run": 50321437369,
+      "mode": "apply",
+      "status": "BLOCKED",
+      "attempted": 0,
+      "confirmed": 0,
+      "read_back": 0,
+      "blocked": 2,
+      "missing_count": 2,
+      "items": 2,
+      "fields": 0,
+      "untouched": 318
+    },
+    {
+      "run": 50321596329,
+      "mode": "dry-run",
+      "status": "PASS",
+      "attempted": 0,
+      "confirmed": 0,
+      "read_back": 0,
+      "blocked": 0,
+      "missing_count": 0,
+      "items": 1,
+      "fields": 0,
+      "untouched": 318
+    },
+    {
+      "run": 50321790968,
+      "mode": "apply",
+      "status": "PASS",
+      "attempted": 1,
+      "confirmed": 1,
+      "read_back": 1,
+      "blocked": 0,
+      "missing_count": 0,
+      "items": 1,
+      "fields": 0,
+      "untouched": 318
+    },
+    {
+      "run": 50321999492,
+      "mode": "dry-run",
+      "status": "PASS",
+      "attempted": 0,
+      "confirmed": 0,
+      "read_back": 0,
+      "blocked": 0,
+      "missing_count": 0,
+      "items": 0,
+      "fields": 0,
+      "untouched": 319
+    }
+  ]
+}
