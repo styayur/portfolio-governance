@@ -28,9 +28,10 @@ def test_project_cursor(monkeypatch):
     def page(query, variables):
         cursor = variables["cursor"]
         info = dict(hasNextPage=not cursor, endCursor="next")
-        return dict(node=dict(items=dict(nodes=[cursor], pageInfo=info)))
+        return dict(node=dict(id=sync.PROJECT_ID, fields=dict(pageInfo=dict(hasNextPage=False)),
+                              items=dict(totalCount=2, nodes=[{"id": cursor or "first"}], pageInfo=info)))
     monkeypatch.setattr(sync, "gql", page)
-    assert sync.project_snapshot()["items"]["nodes"] == [None, "next"]
+    assert sync.project_snapshot()["items"]["nodes"] == [{"id": "first"}, {"id": "next"}]
 
 
 def test_project_write_identity(monkeypatch):
@@ -45,7 +46,7 @@ def test_no_false_sync_success(monkeypatch, tmp_path):
     monkeypatch.setattr(sync, "gh_json", lambda *a, **kw: [
         dict(full_name="styayur/example", visibility="public", private=False, archived=False)])
     monkeypatch.setattr(sync, "project_snapshot", lambda: {
-        "items": {"nodes": []}, "fields": {"nodes": [{"name": "Status"}]}})
+        "items": {"nodes": []}, "fields": {"nodes": []}})
     monkeypatch.setattr(sync, "search_open", lambda: [
         dict(html_url="subject", repository_url="https://api.github.com/repos/styayur/example")])
     with pytest.raises(RuntimeError):
@@ -102,3 +103,58 @@ def test_public_artifact_omits_alert_details():
     assert "sensitive" not in json.dumps(result)
     assert all(v["count"] == 1 for v in result["example"].values())
     assert raw["example"]["dependabot"][0]["description"] == "sensitive"
+
+
+def snapshot(status=None):
+    complete = {"hasNextPage": False}
+    field = dict(name="Status", id="status", dataType="SINGLE_SELECT",
+                 options=[dict(name="Backlog", id="backlog")])
+    item = dict(id="item", content=dict(id="subject", __typename="Issue", state="OPEN",
+                repository=dict(nameWithOwner="styayur/example", isPrivate=False, isArchived=False),
+                labels=dict(pageInfo=complete, nodes=[])),
+                fieldValues=dict(pageInfo=complete, nodes=[
+                    dict(field=dict(name="Priority"), name="P1")]))
+    if status:
+        item["fieldValues"]["nodes"].append(dict(field=dict(name="Status"), name=status))
+    return dict(fields=dict(nodes=[field]), items=dict(nodes=[item]))
+
+
+def test_project_isolated_apply(monkeypatch, tmp_path):
+    public = {"styayur/example"}
+    monkeypatch.setattr(sync, "OUT", tmp_path / "result.json")
+    monkeypatch.setattr(sync, "authorized", lambda: False)
+    with pytest.raises(RuntimeError):
+        sync.execute(public, [], True)
+    state = [None]
+    monkeypatch.setattr(sync, "project_snapshot", lambda: snapshot(state[0]))
+    def write(item, field, option):
+        assert (item, field["name"], option) == ("item", "Status", "backlog")
+        state[0] = "Backlog"
+    monkeypatch.setattr(sync, "update_field", write)
+    assert sync.execute(public, [])["fields"] == 1 and state == [None]
+    monkeypatch.setattr(sync, "authorized", lambda: True)
+    assert sync.execute(public, [], True)["read_back"] == 1
+    assert sync.execute(public, [], True)["attempted"] == 0
+    state[0] = "Manual review"
+    assert sync.execute(public, [])["fields"] == 0
+    state[0] = None
+    monkeypatch.setattr(sync, "update_field", lambda *a, **kw: None)
+    with pytest.raises(RuntimeError, match="Read-back"):
+        sync.execute(public, [], True)
+    result = json.loads(sync.OUT.read_text())
+    assert result["confirmed"] == 1 and result["read_back"] == 0
+    assert result["blocked"] == 1 and "subject" not in sync.OUT.read_text()
+    monkeypatch.setattr(sync, "MAX_FIELDS", 0)
+    with pytest.raises(RuntimeError, match="budget"):
+        sync.execute(public, [], True)
+
+
+def test_project_duplicate_and_truncation():
+    sample = snapshot()
+    sample["items"]["nodes"] *= 2
+    with pytest.raises(RuntimeError):
+        sync.view(sample, {"styayur/example"})
+    sample = snapshot()
+    sample["items"]["nodes"][0]["fieldValues"]["pageInfo"]["hasNextPage"] = True
+    with pytest.raises(RuntimeError):
+        sync.view(sample, {"styayur/example"})

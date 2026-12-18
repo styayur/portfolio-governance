@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: portfolio-project-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -29,6 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           PORTFOLIO_PROJECT_TOKEN: ${{ secrets.PORTFOLIO_PROJECT_TOKEN }}
+          SYNC_APPLY: ${{ github.ref == 'refs/heads/main' && github.event_name == 'schedule' }}
           PORTFOLIO_PROJECT_ID: PVT_kwHOE1hmpc4BoN2B
         run: python3 scripts/project_sync.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
