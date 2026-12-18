@@ -65,6 +65,11 @@ jobs:
           assert (inv['meta']['status'] == 'COMPLETE') == (not inv['meta']['errors'])
           assert all(r['codeql_coverage']['commit_sha'] == r['default_branch_sha'] for r in inv['repositories'])
           PY
+      - name: Observe public workflow health
+        if: always() && steps.app.outcome == 'success' && steps.collect.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 scripts/automation_health.py "$AUDIT_OUTPUT_DIR"
       - name: Publish audit summary
         if: always()
         run: |

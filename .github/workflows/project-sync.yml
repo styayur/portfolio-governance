@@ -35,6 +35,6 @@ jobs:
         if: always()
         with:
           name: portfolio-project-sync-${{ github.run_id }}
-          path: evidence/baseline/portfolio-project-sync.json
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/portfolio-project-sync.json
+          if-no-files-found: error
           retention-days: 90

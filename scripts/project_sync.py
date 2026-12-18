@@ -10,7 +10,7 @@ from audit_portfolio import OWNER, gh_json, is_error, public_repository
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ID = os.environ.get('PORTFOLIO_PROJECT_ID', 'PVT_kwHOE1hmpc4BoN2B')
-OUT = ROOT / 'evidence/baseline/portfolio-project-sync.json'
+OUT = Path(os.getenv("RUNNER_TEMP", ROOT / "evidence/baseline")) / "portfolio-project-sync.json"
 
 
 def gql(query, variables):
@@ -29,25 +29,37 @@ def gql(query, variables):
 
 
 def project_snapshot():
-    return gql('''query($id:ID!){ node(id:$id){ ... on ProjectV2 {
+    query = '''query($id:ID!, $cursor:String){ node(id:$id){ ... on ProjectV2 {
       id title fields(first:60){nodes{ ... on ProjectV2FieldCommon{id name dataType}
         ... on ProjectV2SingleSelectField{id name options{id name}} }}
-      items(first:100){nodes{id type content{ __typename
+      items(first:100,after:$cursor){pageInfo{hasNextPage endCursor} nodes{id type content{ __typename
         ... on Issue{id number title state url repository{nameWithOwner} labels(first:20){nodes{name}} milestone{title}}
         ... on PullRequest{id number title state isDraft url repository{nameWithOwner} labels(first:20){nodes{name}} milestone{title}}
         ... on DraftIssue{id title}
       } fieldValues(first:30){nodes{ ... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2SingleSelectField{name}}}
         ... on ProjectV2ItemFieldTextValue{text field{... on ProjectV2FieldCommon{name}}}
         ... on ProjectV2ItemFieldDateValue{date field{... on ProjectV2FieldCommon{name}}} }} }}
-    } } }''', {'id': PROJECT_ID})['node']
+    } } }'''
+    nodes, seen, cursor = [], set(), None
+    while True:
+        page = gql(query, {'id': PROJECT_ID, 'cursor': cursor})['node']
+        nodes.extend(page['items']['nodes'])
+        info = page['items']['pageInfo']
+        if not info['hasNextPage']:
+            page['items']['nodes'] = nodes
+            return page
+        cursor = info['endCursor']
+        if not cursor or cursor in seen:
+            raise RuntimeError('Invalid project cursor')
+        seen.add(cursor)
 
 
 def search_open():
-    q = 'owner:styayur is:open'
-    p = subprocess.run(['gh', 'api', '-X', 'GET', 'search/issues', '-f', f'q={q}', '-f', 'per_page=100'], text=True, capture_output=True)
-    if p.returncode:
-        raise RuntimeError((p.stderr or p.stdout).strip())
-    return json.loads(p.stdout).get('items', [])
+    result = gh_json(['search/issues?q=owner%3Astyayur+is%3Aopen+is%3Apublic&per_page=100'],
+                     paginate=True, collection='items')
+    if is_error(result) or result.get('incomplete_results'):
+        raise RuntimeError('Incomplete issue search')
+    return result['items']
 
 
 def update_field(item_id, field, option=None, text=None, day=None):
@@ -58,7 +70,11 @@ def update_field(item_id, field, option=None, text=None, day=None):
         inp['value'] = {'date': day}
     else:
         inp['value'] = {'text': text or ''}
-    gql('''mutation($input:UpdateProjectV2ItemFieldValueInput!){updateProjectV2ItemFieldValue(input:$input){projectV2Item{id}}}''', {'input': inp})
+    response = gql('''mutation($input:UpdateProjectV2ItemFieldValueInput!){updateProjectV2ItemFieldValue(input:$input){projectV2Item{id}}}''', {'input': inp})
+
+
+    if response['updateProjectV2ItemFieldValue']['projectV2Item']['id'] != item_id:
+        raise RuntimeError('Project write unconfirmed')
 
 
 def label_names(content):
@@ -117,12 +133,16 @@ def main():
         if public_repository(repo) and repo.get('archived') is False
     }
     added = []
+    expected = set()
     for issue in search_open():
         url = issue.get('html_url')
-        if not url or url in existing:
+        if not url:
             continue
         repo = issue.get('repository_url', '').split('/repos/')[-1]
         if repo.casefold() not in public:
+            continue
+        expected.add(url)
+        if url in existing:
             continue
         node_id = issue.get('node_id')
         if not node_id:
@@ -138,11 +158,14 @@ def main():
         content = item.get('content') or {}
         if content.get('__typename') not in {'Issue', 'PullRequest'} or not content.get('url'):
             continue
+        if (content.get('repository') or {}).get('nameWithOwner', '').casefold() not in public:
+            continue
         values = describe(content)
         record = {'subject': content['url'], 'itemId': item['id'], 'repository': (content.get('repository') or {}).get('nameWithOwner'), 'status': 'PASS'}
         try:
-            if values['status'] in status_option:
-                update_field(item['id'], fields['Status'], option=status_option[values['status']])
+            if values['status'] not in status_option:
+                raise RuntimeError('Missing project status option')
+            update_field(item['id'], fields['Status'], option=status_option[values['status']])
             if 'Work Type' in fields:
                 option = pick_option(fields, 'Work Type', values['type'])
                 if option: update_field(item['id'], fields['Work Type'], option=option)
@@ -160,10 +183,15 @@ def main():
                 update_field(item['id'], fields['Last Verified'], day=verified)
         except Exception as exc:
             record['status'] = 'BLOCKED'
-            record['reason'] = str(exc)
+            record['reason'] = type(exc).__name__
         records.append(record)
-    OUT.write_text(json.dumps({'projectId': PROJECT_ID, 'projectTitle': snapshot.get('title'), 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'added': added, 'records': records}, ensure_ascii=False, indent=2) + '\n')
+    missing = expected - {r['subject'] for r in records}
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({'projectId': PROJECT_ID, 'projectTitle': snapshot.get('title'), 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'added': added, 'records': records, 'missing_count': len(missing)}, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps({'project': snapshot.get('title'), 'added': len(added), 'synced': len(records), 'blocked': sum(r['status']=='BLOCKED' for r in records)}, ensure_ascii=False))
+
+    if missing or any(r['status'] != 'PASS' for r in records):
+        raise RuntimeError('Incomplete project sync')
 
 
 if __name__ == '__main__':
