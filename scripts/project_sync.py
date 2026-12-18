@@ -2,52 +2,76 @@
 """Mirror live public issues and PRs into the Styayur Portfolio project."""
 from __future__ import annotations
 
-import json, os, subprocess, time
-from datetime import date
+import json, os, subprocess, sys, hashlib
+
 from pathlib import Path
 
 from audit_portfolio import OWNER, gh_json, is_error, public_repository
 
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT_ID = os.environ.get('PORTFOLIO_PROJECT_ID', 'PVT_kwHOE1hmpc4BoN2B')
-OUT = ROOT / 'evidence/baseline/portfolio-project-sync.json'
+OUT = Path(os.getenv("RUNNER_TEMP", ROOT / "evidence/baseline")) / "portfolio-project-sync.json"
 
 
 def gql(query, variables):
     token = os.environ.get('PORTFOLIO_PROJECT_TOKEN')
     if not token:
         raise RuntimeError('PORTFOLIO_PROJECT_TOKEN is required for user-owned Projects V2')
+    if query.lstrip().startswith("mutation") and not authorized():
+        raise RuntimeError("Dry-run cannot mutate")
     env = os.environ.copy()
+    env.pop("PORTFOLIO_PROJECT_TOKEN", None)
     env['GH_TOKEN'] = token
     p = subprocess.run(['gh', 'api', 'graphql', '--input', '-'], input=json.dumps({'query': query, 'variables': variables}), text=True, capture_output=True, env=env)
     if p.returncode:
-        raise RuntimeError((p.stderr or p.stdout).strip())
+        raise RuntimeError("Project API unavailable")
     data = json.loads(p.stdout)
     if data.get('errors'):
-        raise RuntimeError(json.dumps(data['errors'], ensure_ascii=False))
+        raise RuntimeError("Project response incomplete")
     return data['data']
 
 
 def project_snapshot():
-    return gql('''query($id:ID!){ node(id:$id){ ... on ProjectV2 {
-      id title fields(first:60){nodes{ ... on ProjectV2FieldCommon{id name dataType}
+    query = '''query($id:ID!, $cursor:String){ node(id:$id){ ... on ProjectV2 {
+      id title fields(first:60){pageInfo{hasNextPage} nodes{ ... on ProjectV2FieldCommon{id name dataType}
         ... on ProjectV2SingleSelectField{id name options{id name}} }}
-      items(first:100){nodes{id type content{ __typename
-        ... on Issue{id number title state url repository{nameWithOwner} labels(first:20){nodes{name}} milestone{title}}
-        ... on PullRequest{id number title state isDraft url repository{nameWithOwner} labels(first:20){nodes{name}} milestone{title}}
+      items(first:100,after:$cursor){totalCount pageInfo{hasNextPage endCursor} nodes{id type content{ __typename
+        ... on Issue{id number title state url repository{nameWithOwner isPrivate isArchived} labels(first:20){pageInfo{hasNextPage} nodes{name}} milestone{title}}
+        ... on PullRequest{id number title state isDraft url repository{nameWithOwner isPrivate isArchived} labels(first:20){pageInfo{hasNextPage} nodes{name}} milestone{title}}
         ... on DraftIssue{id title}
-      } fieldValues(first:30){nodes{ ... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2SingleSelectField{name}}}
+      } fieldValues(first:30){pageInfo{hasNextPage} nodes{ ... on ProjectV2ItemFieldSingleSelectValue{name field{... on ProjectV2SingleSelectField{name}}}
         ... on ProjectV2ItemFieldTextValue{text field{... on ProjectV2FieldCommon{name}}}
         ... on ProjectV2ItemFieldDateValue{date field{... on ProjectV2FieldCommon{name}}} }} }}
-    } } }''', {'id': PROJECT_ID})['node']
+    } } }'''
+    total = None
+    nodes, seen, cursor = [], set(), None
+    while True:
+        page = gql(query, {'id': PROJECT_ID, 'cursor': cursor})['node']
+        if page['id'] != PROJECT_ID or page['fields']['pageInfo']['hasNextPage']:
+            raise RuntimeError("Incomplete project fields")
+        if total is None:
+            total = page['items']['totalCount']
+        if total != page['items']['totalCount']:
+            raise RuntimeError("Project changed during pagination")
+        nodes.extend(page['items']['nodes'])
+        info = page['items']['pageInfo']
+        if not info['hasNextPage']:
+            if len(nodes) != total or len({i['id'] for i in nodes}) != total:
+                raise RuntimeError("Incomplete or repeated project items")
+            page['items']['nodes'] = nodes
+            return page
+        cursor = info['endCursor']
+        if not cursor or cursor in seen:
+            raise RuntimeError('Invalid project cursor')
+        seen.add(cursor)
 
 
 def search_open():
-    q = 'owner:styayur is:open'
-    p = subprocess.run(['gh', 'api', '-X', 'GET', 'search/issues', '-f', f'q={q}', '-f', 'per_page=100'], text=True, capture_output=True)
-    if p.returncode:
-        raise RuntimeError((p.stderr or p.stdout).strip())
-    return json.loads(p.stdout).get('items', [])
+    result = gh_json(['search/issues?q=owner%3Astyayur+is%3Aopen+is%3Apublic&per_page=100'],
+                     paginate=True, collection='items')
+    if is_error(result) or result.get('incomplete_results'):
+        raise RuntimeError('Incomplete issue search')
+    return result['items']
 
 
 def update_field(item_id, field, option=None, text=None, day=None):
@@ -58,20 +82,15 @@ def update_field(item_id, field, option=None, text=None, day=None):
         inp['value'] = {'date': day}
     else:
         inp['value'] = {'text': text or ''}
-    gql('''mutation($input:UpdateProjectV2ItemFieldValueInput!){updateProjectV2ItemFieldValue(input:$input){projectV2Item{id}}}''', {'input': inp})
+    response = gql('''mutation($input:UpdateProjectV2ItemFieldValueInput!){updateProjectV2ItemFieldValue(input:$input){projectV2Item{id}}}''', {'input': inp})
+
+
+    if response['updateProjectV2ItemFieldValue']['projectV2Item']['id'] != item_id:
+        raise RuntimeError('Project write unconfirmed')
 
 
 def label_names(content):
     return {node['name'] for node in ((content.get('labels') or {}).get('nodes') or [])}
-
-
-def pick_option(fields, field_name, value):
-    for field in fields.values():
-        if field['name'] == field_name:
-            for option in field.get('options', []):
-                if option['name'] == value:
-                    return option['id']
-    return None
 
 
 def describe(content):
@@ -100,71 +119,145 @@ def describe(content):
     return {'status': status, 'type': work_type, 'priority': priority, 'risk': risk, 'evidence': content.get('url'), 'target': (content.get('milestone') or {}).get('title') or None}
 
 
+# Only initialize empty Status. Other fields and existing human decisions are immutable.
+MAX_ITEMS = 20
+MAX_FIELDS = 20
+
+
+def authorized():
+    return (os.environ.get("GITHUB_REF") == "refs/heads/main"
+            and os.environ.get("SYNC_APPLY") == "true"
+            and PROJECT_ID == "PVT_kwHOE1hmpc4BoN2B")
+
+
+def view(snapshot, public):
+    fields = [f for f in snapshot["fields"]["nodes"] if f.get("name") == "Status"]
+    if len(fields) != 1 or fields[0]["dataType"] != "SINGLE_SELECT":
+        raise RuntimeError("Missing Status")
+    field = fields[0]
+    items = {}
+    for item in snapshot["items"]["nodes"]:
+        obj = item["content"]
+        if not obj:
+            raise RuntimeError("Project item not readable")
+        if obj["__typename"] not in ("Issue", "PullRequest"):
+            continue
+        repo = obj["repository"]
+        if repo["isPrivate"] or repo["isArchived"] or repo["nameWithOwner"].casefold() not in public:
+            continue
+        values = item["fieldValues"]
+        if values["pageInfo"]["hasNextPage"] or obj["labels"]["pageInfo"]["hasNextPage"]:
+            raise RuntimeError("Truncated fields or labels")
+        current = [v["name"] for v in values["nodes"] if (v.get("field") or {}).get("name") == "Status"]
+        if len(current) > 1 or obj["id"] in items:
+            raise RuntimeError("Ambiguous content")
+        items[obj["id"]] = (item["id"], current[0] if current else None, describe(obj)["status"])
+    return field, items
+
+
+def plan(public, issues):
+    field, items = view(project_snapshot(), public)
+    changes = {}
+    for issue in issues:
+        if issue["repository_url"].split("/repos/")[-1].casefold() not in public:
+            continue
+        key = issue["node_id"]
+        if not key or key in changes:
+            raise RuntimeError("Invalid search identity")
+        if key not in items:
+            # Add first. Initialize its empty Status in a subsequent reviewed plan.
+            changes[key] = ("add", None, None)
+    for key, (item, value, desired) in items.items():
+        if value is None:
+            if len([o for o in field["options"] if o["name"] == desired]) != 1:
+                raise RuntimeError("Status option unavailable")
+            changes[key] = ("initialize", item, desired)
+    return field, changes, len(items) - sum(x[0] == "initialize" for x in changes.values())
+
+
+def checkpoint(report):
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    tmp = OUT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(OUT)
+
+
+def execute(public, issues, apply=False):
+    if apply and not authorized():
+        raise RuntimeError("Identity outside write boundary")
+    report = dict(mode="apply" if apply else "dry-run", status="BLOCKED", plan=[],
+                  attempted=0, confirmed=0, read_back=0, blocked=0, missing_count=0)
+    try:
+        field, changes, untouched = plan(public, issues)
+        report.update(items=len(changes), fields=sum(v[0] == "initialize" for v in changes.values()),
+                      untouched=untouched)
+        for key, (op, _, desired) in changes.items():
+            report["plan"].append(dict(ref=hashlib.sha256(key.encode()).hexdigest(), op=op,
+                                       status="PLANNED", field="Status" if desired else None, desired=desired))
+        if len(changes) > MAX_ITEMS or report["fields"] > MAX_FIELDS:
+            report["blocked"] = len(changes)
+            raise RuntimeError("Sync budget exceeded")
+        report["digest"] = hashlib.sha256(json.dumps(sorted(report["plan"], key=lambda x: x["ref"]),
+                                                     sort_keys=True).encode()).hexdigest()
+        if apply and os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch":
+            if report["digest"] != os.getenv("APPROVED_PLAN"):
+                raise RuntimeError("Reviewed plan changed")
+        if apply:
+            for rec, (key, (op, item, desired)) in zip(report["plan"], changes.items()):
+                live, rows = view(project_snapshot(), public)
+                if live != field:
+                    raise RuntimeError("Schema drift")
+                if op == "add":
+                    if key in rows:
+                        raise RuntimeError("Already present")
+                    target = gql("""query($id:ID!){node(id:$id){... on Issue{id state repository{nameWithOwner isPrivate isArchived}}
+                    ... on PullRequest{id state repository{nameWithOwner isPrivate isArchived}}}}""", {"id": key})["node"]
+                    repo = target["repository"]
+                    if (target["id"] != key or target["state"] != "OPEN" or repo["isPrivate"]
+                            or repo["isArchived"] or repo["nameWithOwner"].casefold() not in public):
+                        raise RuntimeError("Source changed")
+                elif rows.get(key) != (item, None, desired):
+                    raise RuntimeError("Target changed")
+                rec["status"] = "ATTEMPTED"
+                report["attempted"] += 1
+                checkpoint(report)
+                if op == "add":
+                    result = gql("""mutation($input:AddProjectV2ItemByIdInput!){
+                        addProjectV2ItemById(input:$input){item{id}}}""",
+                        {"input": {"projectId": PROJECT_ID, "contentId": key}})
+                    item = result["addProjectV2ItemById"]["item"]["id"]
+                else:
+                    option = next(o["id"] for o in field["options"] if o["name"] == desired)
+                    update_field(item, field, option=option)
+                report["confirmed"] += 1
+                rec["status"] = "UNVERIFIED"
+                _, rows = view(project_snapshot(), public)
+                if key not in rows or rows[key][0] != item or (desired and rows[key][1] != desired):
+                    raise RuntimeError("Read-back failed")
+                report["read_back"] += 1
+                rec["status"] = "VERIFIED"
+                checkpoint(report)
+        report["status"] = "PASS"
+    finally:
+        if report["status"] != "PASS":
+            report["blocked"] = max(1, len(report["plan"]) - report["read_back"])
+            report["missing_count"] = report["blocked"]
+        checkpoint(report)
+    return report
+
+
 def main():
-    snapshot = project_snapshot()
-    fields = {f['name']: f for f in snapshot['fields']['nodes']}
-    existing = {}
-    for item in snapshot['items']['nodes']:
-        content = item.get('content') or {}
-        if content.get('url'):
-            existing[content['url']] = item
-    repositories = gh_json([f'users/{OWNER}/repos?type=owner&per_page=100'], paginate=True)
-    if is_error(repositories) or not isinstance(repositories, list):
-        raise RuntimeError('Cannot read live public repositories for Project sync')
-    public = {
-        repo['full_name'].casefold()
-        for repo in repositories
-        if public_repository(repo) and repo.get('archived') is False
-    }
-    added = []
-    for issue in search_open():
-        url = issue.get('html_url')
-        if not url or url in existing:
-            continue
-        repo = issue.get('repository_url', '').split('/repos/')[-1]
-        if repo.casefold() not in public:
-            continue
-        node_id = issue.get('node_id')
-        if not node_id:
-            continue
-        result = gql('''mutation($input:AddProjectV2ItemByIdInput!){addProjectV2ItemById(input:$input){item{id}}}''', {'input': {'projectId': PROJECT_ID, 'contentId': node_id}})
-        added.append({'url': url, 'itemId': result['addProjectV2ItemById']['item']['id']})
-    snapshot = project_snapshot()
-    fields = {f['name']: f for f in snapshot['fields']['nodes']}
-    status_option = {o['name']: o['id'] for o in fields['Status'].get('options', [])}
-    verified = date.today().isoformat()
-    records = []
-    for item in snapshot['items']['nodes']:
-        content = item.get('content') or {}
-        if content.get('__typename') not in {'Issue', 'PullRequest'} or not content.get('url'):
-            continue
-        values = describe(content)
-        record = {'subject': content['url'], 'itemId': item['id'], 'repository': (content.get('repository') or {}).get('nameWithOwner'), 'status': 'PASS'}
-        try:
-            if values['status'] in status_option:
-                update_field(item['id'], fields['Status'], option=status_option[values['status']])
-            if 'Work Type' in fields:
-                option = pick_option(fields, 'Work Type', values['type'])
-                if option: update_field(item['id'], fields['Work Type'], option=option)
-            if 'Priority' in fields:
-                option = pick_option(fields, 'Priority', values['priority'])
-                if option: update_field(item['id'], fields['Priority'], option=option)
-            if values['risk'] and 'Risk' in fields:
-                option = pick_option(fields, 'Risk', values['risk'])
-                if option: update_field(item['id'], fields['Risk'], option=option)
-            if 'Evidence' in fields:
-                update_field(item['id'], fields['Evidence'], text=values['evidence'] or '')
-            if values['target'] and 'Target Release' in fields:
-                update_field(item['id'], fields['Target Release'], text=values['target'])
-            if 'Last Verified' in fields:
-                update_field(item['id'], fields['Last Verified'], day=verified)
-        except Exception as exc:
-            record['status'] = 'BLOCKED'
-            record['reason'] = str(exc)
-        records.append(record)
-    OUT.write_text(json.dumps({'projectId': PROJECT_ID, 'projectTitle': snapshot.get('title'), 'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'added': added, 'records': records}, ensure_ascii=False, indent=2) + '\n')
-    print(json.dumps({'project': snapshot.get('title'), 'added': len(added), 'synced': len(records), 'blocked': sum(r['status']=='BLOCKED' for r in records)}, ensure_ascii=False))
+    repos = gh_json([f"users/{OWNER}/repos?type=owner&per_page=100"], paginate=True)
+    if not isinstance(repos, list) or not repos:
+        raise RuntimeError("Repository enumeration unavailable")
+    public = {r["full_name"].casefold() for r in repos if public_repository(r) and not r["archived"]}
+    if not public:
+        raise RuntimeError("No public targets")
+    execute(public, search_open(), authorized())
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception:
+        sys.exit("Project sync blocked. Inspect sanitized checkpoint if available.")

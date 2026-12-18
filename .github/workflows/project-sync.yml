@@ -2,11 +2,20 @@ name: Portfolio project sync
 
 on:
   workflow_dispatch:
+    inputs:
+      approved_plan:
+        description: Exact reviewed dry-run digest to apply on main. Leave empty for dry-run.
+        required: false
+        type: string
   schedule:
     - cron: '43 1 * * *'
 
 permissions:
   contents: read
+
+concurrency:
+  group: portfolio-project-sync
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -29,12 +38,14 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           PORTFOLIO_PROJECT_TOKEN: ${{ secrets.PORTFOLIO_PROJECT_TOKEN }}
+          APPROVED_PLAN: ${{ inputs.approved_plan }}
+          SYNC_APPLY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.approved_plan != '') }}
           PORTFOLIO_PROJECT_ID: PVT_kwHOE1hmpc4BoN2B
         run: python3 scripts/project_sync.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: portfolio-project-sync-${{ github.run_id }}
-          path: evidence/baseline/portfolio-project-sync.json
-          if-no-files-found: warn
+          path: ${{ runner.temp }}/portfolio-project-sync.json
+          if-no-files-found: error
           retention-days: 90

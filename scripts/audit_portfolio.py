@@ -155,6 +155,8 @@ def gh_json(args, paginate=False, collection=None):
             return api_error("Expected a complete GitHub collection", "INVALID_RESPONSE")
         records.extend(values)
     if collection:
+        if any(page.get("incomplete_results") for page in pages):
+            return api_error("GitHub search incomplete", "INCOMPLETE_RESPONSE")
         totals = [page.get("total_count") for page in pages]
         if any(type(total) is not int or total < 0 for total in totals):
             return api_error("Invalid GitHub collection total", "INVALID_RESPONSE")
@@ -481,6 +483,7 @@ def collect_sarif_languages(repository, sha, branch, evidence):
 
 
 def audit_repository(repository):
+    import yaml
     name = repository["full_name"]
     branch = repository.get("default_branch") or "main"
     evidence = {}
@@ -590,8 +593,21 @@ def audit_repository(repository):
             if source.get("encoding") != "base64" or not has_fields(source, {"sha": str, "content": str}):
                 raise ValueError("Expected base64 file contents")
             content = base64.b64decode("".join(source["content"].split()), validate=True).decode("utf-8")
-            sources[path] = {"sha": source["sha"], "uses_codeql": bool(CODEQL_ACTION.search(content))}
-        except (KeyError, ValueError, TypeError, UnicodeError):
+            workflow = yaml.load(content, Loader=yaml.BaseLoader) or {}
+            events = workflow.get("on", {})
+            if isinstance(events, str):
+                events = [events]
+            if isinstance(events, list):
+                events = dict.fromkeys(events, {})
+            push = events.get("push") or {}
+            sources[path] = {
+                "events": list(events), "schedule": events.get("schedule", []),
+                "scheduled": "schedule" in events,
+                "push": "push" in events and not any(k in push for k in ("paths", "paths-ignore"))
+                        and ("tags" not in push or "branches" in push)
+                        and ("branches" not in push or branch in push["branches"]),
+                "sha": source["sha"], "uses_codeql": bool(CODEQL_ACTION.search(content))}
+        except (KeyError, ValueError, TypeError, UnicodeError, AttributeError, yaml.YAMLError):
             sources[path] = api_error("Invalid workflow source", "INVALID_RESPONSE")
     evidence["workflow_sources"] = sources
     collect_sarif_languages(repository, sha, branch, evidence)
@@ -608,7 +624,7 @@ def audit_repository(repository):
     item = {key: repository.get(key) for key in (
         "id", "node_id", "name", "full_name", "private", "fork", "archived",
         "description", "homepage", "language", "has_issues", "has_discussions",
-        "has_projects", "has_wiki", "is_template", "created_at", "updated_at",
+        "has_pages", "has_projects", "has_wiki", "is_template", "created_at", "updated_at",
         "pushed_at", "permissions", "security_and_analysis", "open_issues_count",
     )}
     item.update({
@@ -707,11 +723,11 @@ def collect_inventory():
                 if status.get("expected_unavailable") is True:
                     continue
                 errors.append({"repository": repository["full_name"], "endpoint": key, **status})
-            print(f"audited {repository['full_name']}", flush=True)
+            print(f"Audited public repository {len(inventory)}", flush=True)
     meta = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "GitHub API live audit", "repo_count": len(inventory),
-        "private_repo_excluded": EXCLUDED_REPOSITORY, "auth": {"account": OWNER},
+        "private_repositories_excluded": True, "auth": {"account": OWNER},
         "status": "FAILED" if is_error(repositories) else ("PARTIAL" if errors else "COMPLETE"),
         "enumeration": count_or_error(repositories),
         "errors": errors,
@@ -812,9 +828,19 @@ def permission_diagnostics(errors, app):
     return groups
 
 
+def public_artifact(raw):
+    # The full alert is only needed in memory. Never publish alert bodies.
+    alerts = {"secret_scanning", "dependabot", "code_scanning"}
+    return {
+        repo: {key: count_or_error(value) if key in alerts and isinstance(value, list) else value
+               for key, value in evidence.items()}
+        for repo, evidence in raw.items()
+    }
+
+
 def write_evidence(output, inventory, raw):
     output.mkdir(parents=True, exist_ok=True)
-    for filename, data in (("portfolio-inventory.json", inventory), ("raw-github.json", raw)):
+    for filename, data in (("portfolio-inventory.json", inventory), ("raw-github.json", public_artifact(raw))):
         (output / filename).write_text(
             json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
         )
