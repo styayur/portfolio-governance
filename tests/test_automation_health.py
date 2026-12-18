@@ -120,6 +120,7 @@ def snapshot(status=None):
 
 
 def test_project_isolated_apply(monkeypatch, tmp_path):
+    monkeypatch.setattr(sync.time, "sleep", lambda _: None)
     monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
     public = {"styayur/example"}
     monkeypatch.setattr(sync, "OUT", tmp_path / "result.json")
@@ -211,3 +212,60 @@ def test_export_rejects_untrusted_nested_fields(tmp_path):
     (tmp_path/"portfolio-inventory.json").write_text(json.dumps(data))
     with pytest.raises(ValueError):
         export(tmp_path)
+
+
+def test_project_delayed_add_readback(monkeypatch, tmp_path):
+    public = {"styayur/example"}
+    monkeypatch.setattr(sync, "OUT", tmp_path / "checkpoint.json")
+    monkeypatch.setattr(sync, "authorized", lambda: True)
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
+    missing = snapshot()
+    missing["items"]["nodes"] = []
+    reads = iter([missing, missing, missing, snapshot("Backlog"), snapshot("Backlog")])
+    monkeypatch.setattr(sync, "project_snapshot", lambda: next(reads))
+    mutations, delays = [], []
+    monkeypatch.setattr(sync.time, "sleep", delays.append)
+
+    def service(query, variables):
+        if query.startswith("mutation"):
+            mutations.append(variables)
+            return {"addProjectV2ItemById": {"item": {"id": "item"}}}
+        return {"node": {"id": "subject", "state": "OPEN", "repository": {
+            "nameWithOwner": "styayur/example", "isPrivate": False, "isArchived": False}}}
+    monkeypatch.setattr(sync, "gql", service)
+    issues = [dict(node_id="subject", repository_url="https://api.github.com/repos/styayur/example")]
+    assert sync.execute(public, issues, True)["read_back"] == 1
+    assert sync.execute(public, issues)["items"] == 0
+    assert len(mutations) == 1 and delays == [2]
+
+
+def test_project_readback_limits(monkeypatch):
+    delays = []
+    monkeypatch.setattr(sync.time, "sleep", delays.append)
+    monkeypatch.setattr(sync, "project_snapshot", lambda: snapshot("Manual"))
+    with pytest.raises(RuntimeError, match="identity changed"):
+        sync.confirm_write({"styayur/example"}, "subject", "other", None)
+    with pytest.raises(RuntimeError, match="conflict"):
+        sync.confirm_write({"styayur/example"}, "subject", "item", "Backlog")
+    assert not delays
+    with pytest.raises(RuntimeError, match="Read-back failed"):
+        sync.confirm_write({"styayur/example"}, "absent", "item", None)
+    assert delays == [2, 5]
+
+def test_project_incomplete_readback_only(monkeypatch):
+    delays = []
+    monkeypatch.setattr(sync.time, "sleep", delays.append)
+    pages = iter([sync.SnapshotLag("changing"), snapshot(), snapshot("Backlog"),
+                  RuntimeError("permission denied")])
+
+    def read():
+        page = next(pages)
+        if isinstance(page, Exception):
+            raise page
+        return page
+
+    monkeypatch.setattr(sync, "project_snapshot", read)
+    sync.confirm_write({"styayur/example"}, "subject", "item", "Backlog")
+    with pytest.raises(RuntimeError, match="permission denied"):
+        sync.confirm_write({"styayur/example"}, "subject", "item", "Backlog")
+    assert delays == [2, 5]
