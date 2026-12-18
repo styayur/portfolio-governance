@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json, os, subprocess, sys, hashlib
+import time
 
 from pathlib import Path
 
@@ -31,6 +32,10 @@ def gql(query, variables):
     return data['data']
 
 
+class SnapshotLag(RuntimeError):
+    """A complete project view is not yet available."""
+
+
 def project_snapshot():
     query = '''query($id:ID!, $cursor:String){ node(id:$id){ ... on ProjectV2 {
       id title fields(first:60){pageInfo{hasNextPage} nodes{ ... on ProjectV2FieldCommon{id name dataType}
@@ -52,10 +57,12 @@ def project_snapshot():
         if total is None:
             total = page['items']['totalCount']
         if total != page['items']['totalCount']:
-            raise RuntimeError("Project changed during pagination")
+            raise SnapshotLag("Project changed during pagination")
         nodes.extend(page['items']['nodes'])
         info = page['items']['pageInfo']
         if not info['hasNextPage']:
+            if len(nodes) < total and len({i['id'] for i in nodes}) == len(nodes):
+                raise SnapshotLag('Incomplete or repeated project items')
             if len(nodes) != total or len({i['id'] for i in nodes}) != total:
                 raise RuntimeError("Incomplete or repeated project items")
             page['items']['nodes'] = nodes
@@ -182,6 +189,27 @@ def checkpoint(report):
     tmp.replace(OUT)
 
 
+def confirm_write(public, key, item, desired):
+    # Project connections may lag a successful mutation. Never replay the mutation.
+    for delay in (0, 2, 5):
+        if delay:
+            time.sleep(delay)
+        try:
+            _, rows = view(project_snapshot(), public)
+        except SnapshotLag:
+            continue
+        if key not in rows:
+            continue
+        current_item, value, _ = rows[key]
+        if current_item != item:
+            raise RuntimeError("Project identity changed")
+        if desired is None or value == desired:
+            return
+        if value is not None:
+            raise RuntimeError("Read-back conflict")
+    raise RuntimeError("Read-back failed")
+
+
 def execute(public, issues, apply=False):
     if apply and not authorized():
         raise RuntimeError("Identity outside write boundary")
@@ -231,9 +259,7 @@ def execute(public, issues, apply=False):
                     update_field(item, field, option=option)
                 report["confirmed"] += 1
                 rec["status"] = "UNVERIFIED"
-                _, rows = view(project_snapshot(), public)
-                if key not in rows or rows[key][0] != item or (desired and rows[key][1] != desired):
-                    raise RuntimeError("Read-back failed")
+                confirm_write(public, key, item, desired)
                 report["read_back"] += 1
                 rec["status"] = "VERIFIED"
                 checkpoint(report)
