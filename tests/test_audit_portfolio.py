@@ -660,7 +660,7 @@ def test_secret_alert_evidence_retains_counts_and_omits_credential_values(monkey
     secret = "credential-value-that-must-stay-private"
     mock_api(monkeypatch, overrides={
         "repos/styayur/example/secret-scanning/alerts": [
-            {"number": 1, "state": "open", "secret": secret, "secret_type": "example"},
+            {"number": 1, "state": "open", "secret": secret, "nested": {"value": secret}, "secret_type": "example"},
         ],
     })
     assert audit.main(["--output-dir", str(tmp_path)]) == 0

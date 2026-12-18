@@ -1,0 +1,15 @@
+{
+  "mode": "shadow",
+  "write_repositories": [],
+  "repair_pr_daily": 0,
+  "parallel_changes_per_repo": 0,
+  "template_batch": 0,
+  "ci_reruns": 0,
+  "projects": {"items": 20, "fields": 20},
+  "network": {"retry_per_incident": 1, "cooldown_seconds": 5, "extra_reads_per_process": 1},
+  "api_extra_writes": 0,
+  "audit_artifact_bytes": 4194304,
+  "breakers": ["repeated_denial","rate_limit","repeated_failure","run_spike","regression","security","license","unplanned_deployment","external_effect","unknown_visibility"],
+  "levels": {"L0":"observe","L1":"read_retry","L2":"plan_only","L3":"shadow","L4":"approval","L5":"approval"},
+  "merge_requirements": ["scope","paths","cause","current_checks","check_sources","security","license","native_compatibility","trust_roots_unchanged","no_side_effects","rollback","size","no_objections","independent_review"]
+}

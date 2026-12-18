@@ -1,6 +1,7 @@
 """Bounded public Actions observations for the existing portfolio audit."""
 from datetime import datetime, timezone
 from schedule_health import evaluate
+from operations import dimensions
 import json
 import re
 from pathlib import Path
@@ -174,6 +175,7 @@ def collect(folder):
             row.update(repository=name, category="archived" if repo["archived"] else
                        "fork" if repo["fork"] else "governance" if name.endswith("/portfolio-governance") else "owned")
             row["controls"] = controls.get(name, "NOT_APPLICABLE")
+            row.update(dimensions(row, data["_category"] if is_error(data) else None))
             if row["controls"] == "BLOCKED_PERMISSION" and row["status"] not in ("FAILED", "NOT_APPLICABLE"):
                 row["status"] = "BLOCKED_PERMISSION"
             elif row["controls"] == "NO_EVIDENCE" and row["expectation"].startswith("REQUIRED_") and row["status"] == "HEALTHY":

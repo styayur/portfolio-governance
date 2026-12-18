@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 import sys
+from datetime import datetime, timezone
+from operations import ledger, RUNTIME, EVIDENCE, REMEDIATION, AUTONOMY, POLICY
 
 STATES = {"HEALTHY", "RECOVERED", "FAILED", "NO_EVIDENCE", "DEGRADED", "BLOCKED_MANUAL",
           "BLOCKED_PERMISSION", "BLOCKED_UPSTREAM", "NOT_APPLICABLE"}
@@ -50,6 +52,10 @@ def export(root):
     for row in load("automation-health.json", []):
         rid = ids[row["repository"]]
         rows.append(dict(repository_id=rid, workflow_id=count(row["id"]), run_id=count(row.get("run_id")),
+                         runtime_health=enum(row.get("runtime_health"), RUNTIME),
+                         governance_evidence=enum(row.get("governance_evidence"), EVIDENCE),
+                         remediation_state=enum(row.get("remediation_state"), REMEDIATION),
+                         autonomy_state=enum(row.get("autonomy_state"), AUTONOMY),
                          status=enum(row["status"], STATES),
                          controls=enum(row["controls"], STATES | {"VERIFIED"}),
                          expectation=enum(row["expectation"], {"REQUIRED_CI", "REQUIRED_SECURITY",
@@ -61,6 +67,10 @@ def export(root):
                for k, v in load("special-sources.json", {}).items()]
     pages = [{"repository_id": ids[k], "status": enum(v, {"unreachable","match","mismatch","unverified"})}
              for k, v in load("pages-versions.json", {}).items()]
+    # Runner-local only. Never include HEADs, prior state or action history in publish/.
+    heads = {r["id"]: r.get("default_branch_sha") for r in repos}
+    incidents = ledger(rows, heads, datetime.now(timezone.utc).isoformat(), load("incidents.json", {}))
+    (root / "incidents.json").write_text(json.dumps(incidents, indent=2))
     output = root / "publish"
     output.mkdir()
     for filename, payload in [
@@ -72,6 +82,8 @@ def export(root):
     (output / "audit-summary.md").write_text(
         f"## Portfolio audit {status}\n\nPublic repositories {len(repos)}. Denied reads {denied}. "
         f"Workflow observations {len(rows)}. See sanitized JSON for results.\n")
+    if sum(f.stat().st_size for f in output.iterdir()) > POLICY["audit_artifact_bytes"]:
+        raise ValueError("Audit export budget exceeded")
     return int(status in ("UNKNOWN", "FAILED") or not rows)
 
 
