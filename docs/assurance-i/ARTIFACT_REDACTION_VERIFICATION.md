@@ -5,3 +5,5 @@
 运行器内部工作目录仅供核验。上传根限定为全新 publish 子目录。禁止传递原始 GitHub 响应、项目内容、分支、URL、错误字符串、自由文本和原始 Markdown。public_export.py 按数字 ID、数量和固定枚举重建清单、健康数据、权限图、版本验证状态和 Summary。项目计划只含摘要引用及已知操作。收集错误输出留在临时目录。合成嵌套错误、私有输入、凭据标记、分支、字段、原始日志、旧摘要与原始附件均进入负向测试。安全权限仍需独立批准。
 
 固定历史快照 ACCOUNT_AUTOMATION_INVENTORY.json 为 2026-12-18 第一轮公开数据 v1，原始文件不滚动覆盖。v2 运行附件随 Actions Run 留存 30 天，时间由 Run 创建时间绑定。项目操作检查点留存 90 天。长期维护 policy 中的例外和明确批准版本，当前状态以最近已验证的 Run 为准。禁止将高频原始数据重新提交到 Git。
+
+[候选真实审计 50289900297](https://github.com/styayur/portfolio-governance/actions/runs/50289900297) 上传 6 个白名单文件。逐项比对 42 个公开仓库数字 ID、313 个工作流，检查附件与日志未发现已知私库全名或常见 GitHub 凭据及私钥标记。未上传原始响应和标准错误。合成负向测试见 [354 项自检](https://github.com/styayur/portfolio-governance/actions/runs/50289897458)。模式检测不能证明所有历史附件都无敏感信息。

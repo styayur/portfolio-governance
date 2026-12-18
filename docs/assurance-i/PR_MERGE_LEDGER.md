@@ -42,7 +42,7 @@
 - 初审 [差异](https://github.com/styayur/whinset/compare/9095f32ff344f81be7ce3ba128bd92d6d7d189b4...79abe794768c6756491d84a91286da957d24564c) 共 2 个文件。base 9095f32ff344f81be7ce3ba128bd92d6d7d189b4，HEAD 79abe794768c6756491d84a91286da957d24564c。
 - 必需检查 windows-powershell (规则未锁定来源), powershell-core (规则未锁定来源)。
 - 主分支 push 定义 test.yml。另核对平台 CodeQL 和依赖检查。所有者已单独授权本次合并触发的 Pages，测试 PR 不得触发部署。
-- 候选加固和门禁检查见 PR 时间线。最终状态以运行验收记录为准。
+- DRAFT → REVIEW_READY → ACCEPTED → [MERGED](https://github.com/styayur/whinset/commit/9152efbfc8c7e8880e62292116343e3ab82730e9)。
 
 ## [portfolio-governance #73](https://github.com/styayur/portfolio-governance/pull/73)
 
