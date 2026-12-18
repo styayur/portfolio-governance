@@ -924,7 +924,8 @@ def write_evidence(output, inventory, raw):
 
 
 def installation_scope(repositories):
-    rows = gh_json(["installation/repositories?per_page=100"], paginate=True, collection="repositories")
+    result = gh_json(["installation/repositories?per_page=100"], paginate=True, collection="repositories")
+    rows = result.get("repositories") if not is_error(result) else None
     if not isinstance(rows, list) or not repositories:
         return "UNKNOWN"
     if not all(r.get("private") is False and r.get("visibility") == "public" for r in rows):
