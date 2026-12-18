@@ -91,7 +91,7 @@ async function main() {
 module.exports = { AUDIT_PERMISSIONS, readPermissions, installationPermissions };
 if (require.main === module) {
   main().catch((error) => {
-    console.error(error.message);
+    console.error("Installation permission check failed");
     process.exitCode = 1;
   });
 }

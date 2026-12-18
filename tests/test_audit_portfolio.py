@@ -503,7 +503,7 @@ def test_scheduled_audit_only_uploads_fresh_read_only_evidence():
     assert "AUDIT_OUTPUT_DIR=$RUNNER_TEMP/portfolio-audit-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" in prepare
     assert '>> "$GITHUB_ENV"' in prepare
     artifact = next(step for step in job["steps"] if "actions/upload-artifact@" in step.get("uses", ""))
-    assert artifact["with"]["path"] == "${{ env.AUDIT_OUTPUT_DIR }}/"
+    assert artifact["with"]["path"] == "${{ env.AUDIT_OUTPUT_DIR }}/publish/"
     assert artifact["with"]["if-no-files-found"] == "error"
     assert "evidence/baseline" not in text
     for prohibited in ("git commit", "git push", "gh issue", "gh workflow run", "workflow_dispatch --", "write-all"):

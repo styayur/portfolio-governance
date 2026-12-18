@@ -16,7 +16,7 @@ def test_outcomes_and_stale_schedule():
     run = dict(workflow_id=1, event="schedule", created_at="2026-01-01T00:00:00Z",
                head_sha="old", conclusion="success")
     now = datetime(2026, 1, 20, tzinfo=timezone.utc)
-    row = health.classify(workflow, [run], "new", dict(push=True, scheduled=True), now)
+    row = health.classify(workflow, [run], "new", dict(push=True, scheduled=True, schedule=[dict(cron="0 0 * * *")]), now)
     assert row["signals"] == ["schedule_overdue", "head_push_not_observed"]
     for outcome in ("cancelled", "skipped", "queued"):
         row = health.classify(workflow, [dict(run, conclusion=outcome)], "old", {}, now)
@@ -120,6 +120,7 @@ def snapshot(status=None):
 
 
 def test_project_isolated_apply(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_EVENT_NAME", raising=False)
     public = {"styayur/example"}
     monkeypatch.setattr(sync, "OUT", tmp_path / "result.json")
     monkeypatch.setattr(sync, "authorized", lambda: False)
@@ -158,3 +159,55 @@ def test_project_duplicate_and_truncation():
     sample["items"]["nodes"][0]["fieldValues"]["pageInfo"]["hasNextPage"] = True
     with pytest.raises(RuntimeError):
         sync.view(sample, {"styayur/example"})
+
+
+def test_calendar_windows():
+    from schedule_health import evaluate, slots
+    now = datetime(2026, 12, 18, 12, 12, tzinfo=timezone.utc)
+    for spec, expected in [
+        ("0 4 * * *", "2026-12-19T04:00"), ("0 0 * * 1", "2026-12-21T00:00"),
+        ("0 0 1 * *", "2027-01-01T00:00"), ("*/15 * * * *", "2026-12-18T12:15")
+    ]:
+        assert slots({"cron": spec}, now)[2].isoformat().startswith(expected)
+    assert slots(dict(cron="0 9 * * *", timezone="Asia/Shanghai"), now)[2].hour == 1
+    daily = dict(cron="0 4 * * *")
+    run = dict(event="schedule", created_at="2026-12-18T05:00:00Z", conclusion="success")
+    assert not evaluate([daily], [run], now)[0]
+    assert evaluate([daily], [dict(run, event="workflow_dispatch")], now)[0]
+    assert evaluate([daily, dict(cron="0 5 * * *")], [run], now)[0]
+    assert evaluate([daily], [dict(run, conclusion=None)], now)[0]
+    with pytest.raises(ValueError):
+        slots(dict(cron="invalid"), now)
+
+
+def test_expected_evidence():
+    now = datetime.now(timezone.utc)
+    w = dict(id=1, state="active", name="CI", path="ci.yml")
+    assert health.problem(health.classify(w, [], "head", {"push": True}, now))
+    assert not health.problem(health.classify(dict(w, name="Release"), [], "h", {}, now))
+    assert health.classify(dict(w, state="disabled_manually"), [], "h",
+                           {"intentional": True}, now)["expectation"] == "INTENTIONALLY_DISABLED"
+    assert "UNKNOWN_SCHEDULE" in health.classify(w, [], "head", {"scheduled": True}, now)["signals"]
+    assert health.control_status({}, {"_error": "denied"}) == "BLOCKED_PERMISSION"
+
+
+def test_export_rejects_untrusted_nested_fields(tmp_path):
+    from public_export import export
+    secret = "synthetic-sensitive-marker"
+    repo = dict(full_name="styayur/public", id=1, visibility="PUBLIC", private=False,
+                default_branch=secret, secret_scanning_alerts=dict(status="ERROR", error=secret),
+                nested={"credential": secret})
+    data = dict(meta=dict(repo_count=1, status="PARTIAL", errors=[dict(error=secret)]), repositories=[repo])
+    (tmp_path/"portfolio-inventory.json").write_text(json.dumps(data))
+    for file in ("audit-summary.md", "raw-github.json", "collector.stderr", "pr-follow-up.json"):
+        (tmp_path/file).write_text(secret)
+    (tmp_path/"automation-health.json").write_text(json.dumps([
+        dict(repository="styayur/public", id=2, status="DEGRADED", url=secret,
+             controls="BLOCKED_PERMISSION", expectation=secret)]))
+    assert export(tmp_path) == 0
+    assert all(secret not in f.read_text() for f in (tmp_path/"publish").iterdir())
+    assert not (tmp_path/"publish"/"raw-github.json").exists()
+    repo["private"] = True
+    (tmp_path/"portfolio-inventory.json").write_text(json.dumps(data))
+    with pytest.raises(ValueError):
+        export(tmp_path)

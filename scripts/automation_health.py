@@ -1,5 +1,6 @@
 """Bounded public Actions observations for the existing portfolio audit."""
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
+from schedule_health import evaluate
 import json
 import re
 from pathlib import Path
@@ -23,13 +24,41 @@ def classify(w, runs, head, source, now, inactive=False):
     issues = []
     if w["state"] != "active":
         issues.append(w["state"])
-    if source.get("scheduled"):
-        if not scheduled:
-            issues.append("schedule_not_observed")
-        elif now - datetime.fromisoformat(scheduled.replace("Z", "+00:00")) > timedelta(days=9):
-            issues.append("schedule_overdue")
-    if source.get("push") and not any(r["event"] == "push" and r["head_sha"] == head for r in history):
-        issues.append("head_push_not_observed")
+    next_due = None
+    identity = (w["name"] + " " + w["path"]).lower()
+    required = bool(source.get("push") or source.get("uses_codeql") or w["path"].startswith("dynamic/github-code-scanning"))
+    if inactive:
+        expectation = source.get("inactive", "ARCHIVED")
+    elif source.get("intentional") and w["state"] != "active":
+        expectation = "INTENTIONALLY_DISABLED"
+    elif source.get("scheduled"):
+        expectation = "SCHEDULED_SYNC" if "sync" in identity else "SCHEDULED_GOVERNANCE"
+        try:
+            warnings, next_due = evaluate(source.get("schedule", []), history, now)
+            issues.extend(warnings)
+        except (KeyError, ValueError, TypeError, AttributeError, OverflowError):
+            issues.append("UNKNOWN_SCHEDULE")
+    elif required:
+        expectation = "REQUIRED_SECURITY" if any(k in identity for k in ("codeql","security","scan")) else "REQUIRED_CI"
+    elif "release" in identity:
+        expectation = "ON_DEMAND_RELEASE"
+    elif "deploy" in identity:
+        expectation = "ON_DEMAND_DEPLOYMENT"
+    else:
+        expectation = "OPTIONAL"
+    if required:
+        matching = [r for r in history if r["head_sha"] == head and r["event"] in
+                    ("push", "workflow_dispatch", "dynamic", "schedule")]
+        if not head or not matching:
+            issues.append("head_push_not_observed")
+        elif matching[0].get("conclusion") != "success":
+            issues.append("head_not_successful")
+    if source.get("status") == "ABSENT":
+        issues.append("definition_absent")
+    if source.get("_error"):
+        issues.append("definition_unavailable")
+    if source.get("schedule") and not scheduled:
+        issues.append("schedule_not_observed")
     failures = []
     if w["path"] == "dynamic/dependabot/dependabot-updates":
         seen = set()
@@ -42,7 +71,7 @@ def classify(w, runs, head, source, now, inactive=False):
         if failures:
             issues.append("dependabot_directory_failure")
     status = "NO_EVIDENCE"
-    if inactive:
+    if inactive or expectation == "INTENTIONALLY_DISABLED":
         status = "NOT_APPLICABLE"
     elif result in ("failure", "timed_out", "startup_failure"):
         status = "FAILED"
@@ -54,7 +83,7 @@ def classify(w, runs, head, source, now, inactive=False):
         status = "HEALTHY"
     kind = next((k for k in ("dependabot", "deploy", "release", "security", "codeql", "sync", "audit", "merge")
                  if k in (w["name"] + w["path"]).lower()), "other")
-    return dict(kind=kind, id=w["id"], name=w["name"], path=w["path"], state=w["state"],
+    return dict(expectation=expectation, next_due=next_due, kind=kind, id=w["id"], name=w["name"], path=w["path"], state=w["state"],
                 status=status, failed_updates=failures, outcome=result, signals=issues, sha=last.get("head_sha"),
                 event=last.get("event"), observed=last.get("created_at"),
                 success=latest("conclusion", "success"), failure=latest("conclusion", "failure"),
@@ -83,12 +112,42 @@ def pages_version(name, authorized):
         conn.close()
 
 
+def problem(row):
+    if row["status"] == "NO_EVIDENCE":
+        return row["expectation"] not in ("OPTIONAL", "ON_DEMAND_RELEASE", "ON_DEMAND_DEPLOYMENT")
+    return row["status"] not in ("HEALTHY", "NOT_APPLICABLE")
+
+
+def control_status(repo, rules):
+    if not isinstance(rules, list) or repo.get("branch_protection") == "unknown":
+        return "BLOCKED_PERMISSION"
+    if not rules or not repo.get("default_branch_sha"):
+        return "NO_EVIDENCE"
+    tasks = [c for rule in rules if rule.get("type") == "required_status_checks"
+             for c in rule.get("parameters", {}).get("required_status_checks", [])]
+    if not tasks:
+        return "NO_EVIDENCE"
+    head = repo["default_branch_sha"]
+    checks = gh_json([f"repos/{repo['full_name']}/commits/{head}/check-runs?per_page=100"],
+                     paginate=True, collection="check_runs")
+    if is_error(checks):
+        return "BLOCKED_PERMISSION"
+    for task in tasks:
+        candidates = [c for c in checks["check_runs"] if c.get("name") == task["context"]
+                      and c.get("head_sha") == head and c.get("app", {}).get("id") == (task.get("integration_id") or 15368)]
+        if not candidates or any(c.get("conclusion") != "success" for c in candidates):
+            return "NO_EVIDENCE"
+    return "VERIFIED"
+
+
 def collect(folder):
     inventory = json.loads((folder / "portfolio-inventory.json").read_text())
     raw = json.loads((folder / "raw-github.json").read_text())
     now = datetime.now(timezone.utc)
     rows = []
     sources = {}
+    controls = {}
+    exceptions = json.loads((Path(__file__).resolve().parents[1] / "policy/disabled-workflows.json").read_text())
     pages = {}
     approvals = json.loads((Path(__file__).resolve().parents[1] / "policy/pages-revisions.json").read_text())
     for repo in inventory["repositories"]:
@@ -102,13 +161,24 @@ def collect(folder):
             pages[name] = pages_version(repo["name"], approvals.get(name))
         branch = quote(repo["default_branch"], safe="")
         base = f"repos/{name}/actions"
+        if not inactive:
+            rules = gh_json([f"repos/{name}/rules/branches/{branch}?per_page=100"], paginate=True)
+            controls[name] = control_status(repo, rules)
         data = {} if inactive else gh_json([f"{base}/runs?branch={branch}&per_page=100"])
         history = data.get("workflow_runs", [])
         for w in repo["workflows"]:
             source = raw[name]["workflow_sources"].get(w["path"], {})
+            source = dict(source, inactive="ARCHIVED" if repo["archived"] else "UPSTREAM_FORK",
+                          intentional=w["path"] in exceptions.get(name, []))
             row = classify(w, history, repo["default_branch_sha"], source, now, inactive)
             row.update(repository=name, category="archived" if repo["archived"] else
                        "fork" if repo["fork"] else "governance" if name.endswith("/portfolio-governance") else "owned")
+            row["controls"] = controls.get(name, "NOT_APPLICABLE")
+            if row["controls"] == "BLOCKED_PERMISSION" and row["status"] not in ("FAILED", "NOT_APPLICABLE"):
+                row["status"] = "BLOCKED_PERMISSION"
+            elif row["controls"] == "NO_EVIDENCE" and row["expectation"].startswith("REQUIRED_") and row["status"] == "HEALTHY":
+                row["status"] = "DEGRADED"
+                row["signals"].append("required_checks_unconfirmed")
             if is_error(data):
                 row["signals"].append(data["_category"])
                 row["status"] = "BLOCKED_PERMISSION" if data["_category"] == "PERMISSION" else "DEGRADED"
@@ -122,11 +192,11 @@ def collect(folder):
     (folder / "pages-versions.json").write_text(json.dumps(pages, indent=2) + "\n")
     (folder / "special-sources.json").write_text(json.dumps(sources, indent=2) + "\n")
     (folder / "automation-health.json").write_text(json.dumps(rows, indent=2) + "\n")
-    problems = [r for r in rows if r["status"] not in ("HEALTHY", "NOT_APPLICABLE", "NO_EVIDENCE")]
+    problems = [r for r in rows if problem(r)]
     with (folder / "audit-summary.md").open("a", encoding="utf-8") as out:
         print(f"\n## Actions health\n\n{len(rows)} workflows, {len(problems)} need investigation. "
               "Window: last 100 default branch runs per repository. See automation-health.json.", file=out)
-    return int(bool(problems) or not rows or len(sources) != 3
+    return int(any(v != "VERIFIED" for v in controls.values()) or bool(problems) or not rows or len(sources) != 3
                or any(v != "match" for v in pages.values())
                or any(s["status"] != "verified" for s in sources.values()))
 

@@ -483,6 +483,7 @@ def collect_sarif_languages(repository, sha, branch, evidence):
 
 
 def audit_repository(repository):
+    import yaml
     name = repository["full_name"]
     branch = repository.get("default_branch") or "main"
     evidence = {}
@@ -592,11 +593,21 @@ def audit_repository(repository):
             if source.get("encoding") != "base64" or not has_fields(source, {"sha": str, "content": str}):
                 raise ValueError("Expected base64 file contents")
             content = base64.b64decode("".join(source["content"].split()), validate=True).decode("utf-8")
+            workflow = yaml.load(content, Loader=yaml.BaseLoader) or {}
+            events = workflow.get("on", {})
+            if isinstance(events, str):
+                events = [events]
+            if isinstance(events, list):
+                events = dict.fromkeys(events, {})
+            push = events.get("push") or {}
             sources[path] = {
-                "scheduled": bool(re.search(r"(?m)^\s*-\s*cron:", content)),
-                "push": bool(re.search(r"(?m)^  push:", content)) and not re.search(r"(?m)^    (tags|paths|paths-ignore):", content),
+                "events": list(events), "schedule": events.get("schedule", []),
+                "scheduled": "schedule" in events,
+                "push": "push" in events and not any(k in push for k in ("paths", "paths-ignore"))
+                        and ("tags" not in push or "branches" in push)
+                        and ("branches" not in push or branch in push["branches"]),
                 "sha": source["sha"], "uses_codeql": bool(CODEQL_ACTION.search(content))}
-        except (KeyError, ValueError, TypeError, UnicodeError):
+        except (KeyError, ValueError, TypeError, UnicodeError, AttributeError, yaml.YAMLError):
             sources[path] = api_error("Invalid workflow source", "INVALID_RESPONSE")
     evidence["workflow_sources"] = sources
     collect_sarif_languages(repository, sha, branch, evidence)
@@ -712,7 +723,7 @@ def collect_inventory():
                 if status.get("expected_unavailable") is True:
                     continue
                 errors.append({"repository": repository["full_name"], "endpoint": key, **status})
-            print(f"audited {repository['full_name']}", flush=True)
+            print(f"Audited public repository {len(inventory)}", flush=True)
     meta = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "GitHub API live audit", "repo_count": len(inventory),

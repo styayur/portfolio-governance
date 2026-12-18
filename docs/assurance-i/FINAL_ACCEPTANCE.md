@@ -8,7 +8,7 @@
 
 ## 运行方法
 
-沿用 Portfolio audit 每周一 UTC 01:23 和手动入口。健康步骤使用原只读令牌，写 automation-health.json、special-sources.json、pages-versions.json 和 Actions Summary。按库读取默认分支最近 100 条，9 天为当前周频计划的预警阈值。缺记录可能由窗口限制引起。触发器识别为保守的 YAML 文本匹配，内联和条件路径需人工核查。同步每天 UTC 01:43，读取所有项目条目并检查写入返回身份、遗漏和失败。字段映射仍需核对项目实际效果。
+沿用 Portfolio audit 每周一 UTC 01:23 和手动入口。健康步骤使用原只读令牌，写 automation-health.json、special-sources.json、pages-versions.json 和 Actions Summary。按库读取默认分支最近 100 条，运行时加固版按每条 Cron 和时区计算窗口，延迟容忍取相邻间隔的一半与 6 小时的较小值。缺记录可能由窗口限制引起。触发器按 YAML 解析，条件路径和复杂分支表达式需人工核查。同步每天 UTC 01:43，读取所有项目条目并检查写入返回身份、遗漏和失败。字段映射仍需核对项目实际效果。
 
 Actions 失败通知由仓库订阅者接收。瞬时故障由维护者在限流窗口恢复后只重试一次，拒绝访问不重试。生产批准版本须由所有者审核后在 policy/pages-revisions.json 记录公开全名到批准 SHA 的映射，配合页面 git-commit meta 标识。当前无批准记录，未验证状态保持告警。该策略不授权部署。
 

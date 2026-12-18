@@ -138,7 +138,9 @@ def view(snapshot, public):
     items = {}
     for item in snapshot["items"]["nodes"]:
         obj = item["content"]
-        if not obj or obj["__typename"] not in ("Issue", "PullRequest"):
+        if not obj:
+            raise RuntimeError("Project item not readable")
+        if obj["__typename"] not in ("Issue", "PullRequest"):
             continue
         repo = obj["repository"]
         if repo["isPrivate"] or repo["isArchived"] or repo["nameWithOwner"].casefold() not in public:
@@ -195,6 +197,11 @@ def execute(public, issues, apply=False):
         if len(changes) > MAX_ITEMS or report["fields"] > MAX_FIELDS:
             report["blocked"] = len(changes)
             raise RuntimeError("Sync budget exceeded")
+        report["digest"] = hashlib.sha256(json.dumps(sorted(report["plan"], key=lambda x: x["ref"]),
+                                                     sort_keys=True).encode()).hexdigest()
+        if apply and os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch":
+            if report["digest"] != os.getenv("APPROVED_PLAN"):
+                raise RuntimeError("Reviewed plan changed")
         if apply:
             for rec, (key, (op, item, desired)) in zip(report["plan"], changes.items()):
                 live, rows = view(project_snapshot(), public)
