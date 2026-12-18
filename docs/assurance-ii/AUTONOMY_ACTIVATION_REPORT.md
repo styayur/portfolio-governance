@@ -33,3 +33,11 @@
 ## 成本样本
 
 [统计脚本](../../scripts/assurance_cost.py) 对中央、ogleans、Whinset、GitPad Plus 四库按创建时间抽取 2026-12-18 16:11–16:35 UTC 的全部运行。22 次运行、22 次尝试、重跑占比 0%，已结束作业累计 3,773 秒，17 个附件共 108,762,737 字节。本次统计自身用 48 次 REST 读取。并行作业时长可叠加，非账单分钟。此窗口不覆盖后续主分支验收。没有生产状态存储开销，账户全部 API 请求与实际货币成本未知。
+
+## 复验
+
+[第二次看门狗手动运行](https://github.com/styayur/portfolio-governance/actions/runs/50340718547) 在中央 #78 开放期间产出一项真实影子拒绝，缺少有效范围、检查来源、预算、授权、持久锁等证据。eligible 和 execute 均为 false。它没有推断运行时权限或绕过原生审查。GitPad Plus 首批推广合并后的主分支检查通过，仍停止后续扩展。
+
+本轮由交互会话执行的专项变更包括一处获授权的正文脱敏、中央加固与范围核验、试点文档 PR 和首批模板推广。它们不计入无人值守写入。377 项本地测试通过。Windows 环境另装 tzdata 补充 UTC 时区库，未修改项目依赖。
+
+[真实安装范围探针](https://github.com/styayur/portfolio-governance/actions/runs/50339782526) 返回 MISMATCH，须先完成[安装边界核对](SECURITY_AND_PERMISSION_BOUNDARY.md)。四项新增只读权限均未获得，Pilot 仍使用独立工作流身份。
