@@ -923,11 +923,23 @@ def write_evidence(output, inventory, raw):
     (output / "audit-summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def installation_scope(repositories):
+    rows = gh_json(["installation/repositories?per_page=100"], paginate=True, collection="repositories")
+    if not isinstance(rows, list) or not repositories:
+        return "UNKNOWN"
+    if not all(r.get("private") is False and r.get("visibility") == "public" for r in rows):
+        return "MISMATCH"
+    return ("MATCH" if {r["id"] for r in rows} == {r["id"] for r in repositories}
+            else "MISMATCH")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=ROOT / "evidence" / "current")
     args = parser.parse_args(argv)
     inventory, raw = collect_inventory()
+    if (args.output_dir / "app-permissions.json").is_file():
+        print("Installation public inventory match", installation_scope(inventory["repositories"]))
     write_evidence(args.output_dir, inventory, raw)
     print(f"wrote {inventory['meta']['repo_count']} repos to {args.output_dir}")
     return 0 if inventory["meta"]["status"] == "COMPLETE" else 1

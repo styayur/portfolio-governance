@@ -40,3 +40,15 @@ def test_verified_rerun():
                   dict(branch="other"), dict(app_id=1), dict(latest=False)):
         assert not ops.recovered(prior, dict(row, proof=dict(success, **patch)), head)
     assert not ops.recovered(prior, row, "b" * 40)
+
+
+def test_installation_scope(monkeypatch):
+    import audit_portfolio as audit
+    rows = [dict(id=1, private=False, visibility="public")]
+    monkeypatch.setattr(audit, "gh_json", lambda *a, **kw: rows)
+    assert audit.installation_scope([dict(id=1)]) == "MATCH"
+    assert audit.installation_scope([dict(id=2)]) == "MISMATCH"
+    rows.append(dict(id=2, private=True, name="sensitive"))
+    assert audit.installation_scope([dict(id=1)]) == "MISMATCH"
+    monkeypatch.setattr(audit, "gh_json", lambda *a, **kw: {"_error": "sensitive"})
+    assert audit.installation_scope([dict(id=1)]) == "UNKNOWN"
