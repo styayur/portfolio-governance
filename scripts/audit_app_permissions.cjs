@@ -5,12 +5,21 @@ const { join } = require("node:path");
 // Only endpoint reads used by audit_portfolio.py may enter the installation token.
 const AUDIT_PERMISSIONS = [
   "actions", "administration", "contents", "discussions", "issues",
-  "pull_requests", "secret_scanning_alerts", "security_events", "vulnerability_alerts",
+  "pull_requests", "security_events", "vulnerability_alerts",
 ];
 
 function readPermissions(granted) {
   if (!granted || typeof granted !== "object" || Array.isArray(granted)) {
     throw new Error("Installation permissions are unavailable");
+  }
+  // Validate both the registration and installation before issuing any audit token.
+  if (!["none", undefined].includes(granted.secret_scanning_alerts)) {
+    throw new Error("Secret scanning is frozen");
+  }
+  for (const name of ["administration", "security_events", "vulnerability_alerts"]) {
+    if (!["read", "none", undefined].includes(granted[name])) {
+      throw new Error("Audit capability exceeds the read-only boundary");
+    }
   }
   const requested = { metadata: "read" };
   for (const name of AUDIT_PERMISSIONS) {
