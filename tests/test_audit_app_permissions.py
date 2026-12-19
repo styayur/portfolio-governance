@@ -16,6 +16,14 @@ assert.deepEqual(readPermissions({
 }), {metadata: "read", actions: "read", contents: "read"});
 assert.throws(() => readPermissions(null), /unavailable/);
 assert.throws(() => readPermissions({actions: "admin"}), /Invalid/);
+for (const permission of ["administration", "security_events", "vulnerability_alerts"]) {
+  assert.throws(() => readPermissions({[permission]: "write"}), /read-only/);
+  assert.equal(readPermissions({[permission]: "read"})[permission], "read");
+}
+for (const access of ["read", "write"]) {
+  assert.throws(() => readPermissions({secret_scanning_alerts: access}), /frozen/);
+}
+assert.deepEqual(readPermissions({secret_scanning_alerts:"none"}), {metadata:"read"});
 const keys = generateKeyPairSync("rsa", {modulusLength: 2048});
 const privateKey = keys.privateKey.export({type: "pkcs8", format: "pem"});
 async function run() {
