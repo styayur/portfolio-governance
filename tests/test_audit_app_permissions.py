@@ -22,6 +22,9 @@ async function run() {
   let requests = 0;
   const result = await installationPermissions("client-id", privateKey, "styayur", async (url, options) => {
     requests++;
+    if (url === "https://api.github.com/app") return {ok:true, json:async()=>({
+      id: 3, owner:{login:"styayur"}, permissions:{actions:"read",administration:"read"}
+    })};
     assert.equal(url, "https://api.github.com/users/styayur/installation");
     assert.equal(options.method, undefined);
     const jwt = options.headers.Authorization.slice("Bearer ".length);
@@ -31,11 +34,13 @@ async function run() {
     assert.equal(claims.exp - claims.iat, 600);
     assert(verify("RSA-SHA256", Buffer.from(header + "." + body), keys.publicKey, Buffer.from(signature, "base64url")));
     return {ok: true, json: async () => ({
-      id: 1, account: {login: "styayur"}, permissions: {actions: "write", security_events: "read"},
+      id: 1, app_id: 3, account: {login: "styayur"}, permissions: {actions: "write", security_events: "read"},
       suspended_at: null,
     })};
   });
-  assert.equal(requests, 1);
+  assert.equal(requests, 2);
+  assert.equal(result.registration_permissions.administration, "read");
+  assert.equal(result.installation_scope, "NOT_SELECTED");
   assert.deepEqual(result.requested_permissions, {metadata: "read", actions: "read", security_events: "read"});
   assert(result.unavailable_read_permissions.includes("vulnerability_alerts"));
   assert(!JSON.stringify(result).includes("PRIVATE KEY"));

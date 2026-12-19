@@ -1,5 +1,5 @@
 const { createSign } = require("node:crypto");
-const { appendFileSync, mkdirSync, writeFileSync } = require("node:fs");
+const { readFileSync, appendFileSync, mkdirSync, writeFileSync } = require("node:fs");
 const { join } = require("node:path");
 
 // Only endpoint reads used by audit_portfolio.py may enter the installation token.
@@ -37,14 +37,15 @@ async function installationPermissions(clientId, privateKey, owner, request = fe
   const signature = createSign("RSA-SHA256").update(unsigned).sign(
     privateKey.replace(/\\n/g, "\n"), "base64url",
   );
-  const response = await request(`https://api.github.com/users/${encodeURIComponent(owner)}/installation`, {
+  const options = {
     headers: {
       Authorization: `Bearer ${unsigned}.${signature}`,
       Accept: "application/vnd.github+json",
       "X-GitHub-Api-Version": "2022-11-28",
     },
     signal: AbortSignal.timeout(30000),
-  });
+  };
+  const response = await request(`https://api.github.com/users/${encodeURIComponent(owner)}/installation`, options);
   if (!response.ok) {
     throw new Error(`App installation lookup failed with HTTP ${response.status}`);
   }
@@ -55,8 +56,43 @@ async function installationPermissions(clientId, privateKey, owner, request = fe
     throw new Error("Expected an active App installation for the portfolio owner");
   }
   const requested = readPermissions(installation.permissions);
+  const registration = await request("https://api.github.com/app", options);
+  if (!registration.ok) throw new Error("App registration unavailable");
+  const app = await registration.json();
+  if (!Number.isInteger(app.id) || app.id !== installation.app_id || app.owner?.login !== owner) {
+    throw new Error("App identity mismatch");
+  }
+  readPermissions(app.permissions);
+  let reviewed = "NOT_SELECTED";
+  if (installation.repository_selection === "selected") {
+    // Separate metadata-only scope census. Never expose installation lists.
+    const issued = await request(`https://api.github.com/app/installations/${installation.id}/access_tokens`, {
+      ...options, method: "POST", body: JSON.stringify({permissions: {metadata: "read"}}),
+    });
+    if (!issued.ok) throw new Error("Scope census unavailable");
+    const { token } = await issued.json();
+    if (!token) throw new Error("Missing census token");
+    const headers = { ...options.headers, Authorization: `Bearer ${token}` };
+    try {
+      const listing = await request("https://api.github.com/installation/repositories?per_page=100",
+                                    {headers, signal: AbortSignal.timeout(30000)});
+      if (!listing.ok) throw new Error("Scope read unavailable");
+      const page = await listing.json();
+      const expected = JSON.parse(readFileSync("policy/observation-scope.json", "utf8"));
+      reviewed = page.total_count === Object.keys(expected).length &&
+        new Set(page.repositories.map(r => r.id)).size === page.total_count &&
+        page.repositories.every(r => r.private === false && r.visibility === "public" &&
+          r.owner?.login === owner && expected[r.name] === r.id) ? "MATCH" : "MISMATCH";
+    } finally {
+      const revoked = await request("https://api.github.com/installation/token",
+        {method: "DELETE", headers, signal: AbortSignal.timeout(30000)});
+      if (!revoked.ok) throw new Error("Census token revocation not confirmed");
+    }
+  }
   return {
     authentication: "GITHUB_APP_INSTALLATION",
+    registration_permissions: app.permissions,
+    installation_scope: reviewed,
     selection: ["all", "selected"].includes(installation.repository_selection) ? installation.repository_selection : "unknown",
     installation_id: installation.id,
     owner,
@@ -80,6 +116,10 @@ async function main() {
     for (const name of AUDIT_PERMISSIONS) {
       appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${result.requested_permissions[name] || ""}\n`);
     }
+    for (const key of ["administration", "security_events", "vulnerability_alerts", "secret_scanning_alerts"]) {
+      console.log(`${key} registered=${result.registration_permissions[key] || "none"} installed=${result.granted_permissions[key] || "none"}`);
+    }
+    console.log(`Reviewed installation set: ${result.installation_scope}`);
     console.log(`Installation selection: ${result.selection}`);
     console.log(`App read permissions unavailable: ${result.unavailable_read_permissions.join(", ") || "none"}`);
   } catch (error) {
