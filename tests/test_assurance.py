@@ -63,3 +63,17 @@ def test_reviewed_installation_set():
     for rows in ([], [dict(row, private=True)], [dict(row, id=2)], [row, row]):
         with pytest.raises(ValueError):
             verify({"example": 1}, rows, True)
+
+
+def test_live_bypass_evidence_required(monkeypatch):
+    import sentinel
+    rules = [dict(ruleset_id=2)]
+    detail = dict(id=2, target="branch", source="styayur/ogleans", enforcement="active")
+    monkeypatch.setattr(sentinel, "read", lambda *args: detail)
+    assert sentinel.ruleset_visibility("ogleans", rules) == "HIDDEN"
+    detail.update(current_user_can_bypass="never", bypass_actors=[])
+    assert sentinel.ruleset_visibility("ogleans", rules) == "VISIBLE_EMPTY"
+    detail["bypass_actors"] = [dict(actor_id=1)]
+    assert sentinel.ruleset_visibility("ogleans", rules) == "BLOCKED"
+    assert sentinel.ruleset_visibility("whinset", rules) == "UNKNOWN"
+    assert sentinel.ruleset_visibility("ogleans", []) == "UNKNOWN"
