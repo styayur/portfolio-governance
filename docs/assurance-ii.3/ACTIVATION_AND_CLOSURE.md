@@ -31,7 +31,7 @@ L1 每日 UTC 02:27、08:27、14:27、20:27 检查两库，已执行 Shadow 与 
 |---|---|
 |保留 all 并核验公开令牌范围|COMPLETED_BY_CODEX|
 |Administration Read-only|COMPLETED_WITH_OWNER_INTERACTION|
-|Code scanning alerts Read-only|PENDING_OWNER_ACTION|
+|Code scanning alerts Read-only|COMPLETED_WITH_OWNER_INTERACTION|
 |Dependabot alerts Read-only|PENDING_OWNER_ACTION|
 |专用 App 注册、安装、配置|COMPLETED_WITH_OWNER_INTERACTION|
 |调度令牌和真实远端回执核验|COMPLETED_BY_CODEX|
@@ -47,9 +47,12 @@ L1 每日 UTC 02:27、08:27、14:27、20:27 检查两库，已执行 Shadow 与 
 |[Administration](https://github.com/styayur/portfolio-governance/actions/runs/50468875278)|Administration 只读|159|42 个 ID 匹配|
 |[再次核验](https://github.com/styayur/portfolio-governance/actions/runs/50469776666)|同上|159|42 个 ID 匹配|
 |[边界变更后](https://github.com/styayur/portfolio-governance/actions/runs/50470408971)|同上|159|42 个 ID 匹配|
-|[最终复核](https://github.com/styayur/portfolio-governance/actions/runs/50471696860)|同上|159|42 个 ID 匹配|
+|[Administration 复核](https://github.com/styayur/portfolio-governance/actions/runs/50471696860)|同上|159|42 个 ID 匹配|
+|[Code scanning](https://github.com/styayur/portfolio-governance/actions/runs/50474136933)|Administration、Code scanning alerts 只读|79|42 个 ID 匹配|
 
-比较 portfolio-inventory.denied，减少 124。五次工作流均为 failure，证据 PARTIAL。最后一轮 318 项工作流中治理已验证 196、部分验证 105、不适用 17。Code scanning alerts 与 Dependabot alerts 仍未获授，告警读取缺失不能记作零告警。
+按 portfolio-inventory.denied 统计，拒读从 283 降到 159，再降到 79，累计减少 204。最新运行权限快照与实际令牌范围通过，整体结论仍为 failure，证据 PARTIAL。318 条工作流记录中治理证据已验证 162、部分验证 139、不适用 17。Dependabot alerts 尚未授权。Secret scanning 保持冻结。
+
+36 库告警 API 返回成功，开放代码扫描告警合计 0。34 库取得当前提交分析，Skimmer-Scraper 和 petite-grace 的当前分析计数为 0。另 6 库没有可用告警计数。用所有者只读会话独立复查，已归档的 TinySTT、TinyTTS 返回未启用扫描，gtk-rs-core、mzkpi、sherpa-onnx、three-mesh-bvh 返回未找到分析。这些仓库不计入零告警结论。
 
 调度 App 的单库只读令牌能看到有效检查来源，未能验证历史版本稳定，绕过字段不可见。令牌已撤销。所有者身份独立复核 ripple 规则 26763122，历史版本 57594811，配置摘要与 [II.2](../assurance-ii.2/L3_PRODUCTION_EVIDENCE.md) 相同。无开放候选，未配置所有者根签名，返回 DENY_NO_OWNER_GRANT。中央合并 0。无业务修复写身份，生产自主修复 PR 0。
 
