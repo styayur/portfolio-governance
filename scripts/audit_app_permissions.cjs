@@ -57,6 +57,7 @@ async function installationPermissions(clientId, privateKey, owner, request = fe
   const requested = readPermissions(installation.permissions);
   return {
     authentication: "GITHUB_APP_INSTALLATION",
+    selection: ["all", "selected"].includes(installation.repository_selection) ? installation.repository_selection : "unknown",
     installation_id: installation.id,
     owner,
     granted_permissions: installation.permissions,
@@ -79,6 +80,7 @@ async function main() {
     for (const name of AUDIT_PERMISSIONS) {
       appendFileSync(process.env.GITHUB_OUTPUT, `${name}=${result.requested_permissions[name] || ""}\n`);
     }
+    console.log(`Installation selection: ${result.selection}`);
     console.log(`App read permissions unavailable: ${result.unavailable_read_permissions.join(", ") || "none"}`);
   } catch (error) {
     writeFileSync(join(output, "app-permissions.json"), JSON.stringify({

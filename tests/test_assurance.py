@@ -55,3 +55,11 @@ def test_installation_scope(monkeypatch):
     assert audit.installation_scope([dict(id=1)]) == "MISMATCH"
     monkeypatch.setattr(audit, "run_gh", lambda args: {"_error": "sensitive"})
     assert audit.installation_scope([dict(id=1)]) == "UNKNOWN"
+
+def test_reviewed_installation_set():
+    from observation_scope import verify
+    row = dict(owner=dict(id=324560549, login="styayur"), name="example", id=1, visibility="public", private=False)
+    assert verify({"example": 1}, [row], True) == "example"
+    for rows in ([], [dict(row, private=True)], [dict(row, id=2)], [row, row]):
+        with pytest.raises(ValueError):
+            verify({"example": 1}, rows, True)
