@@ -41,4 +41,3 @@ if __name__ == "__main__":
         main()
     except Exception:
         sys.exit("Scope verification failed. Token use blocked.")
-
