@@ -14,6 +14,7 @@ concurrency:
 
 jobs:
   audit:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -24,6 +25,11 @@ jobs:
           persist-credentials: false
       - name: Install workflow parser
         run: python3 -m pip install --quiet PyYAML==6.0.4
+      - name: Verify reviewed repository IDs before issuing installation tokens
+        id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/observation_scope.py
       - name: Read existing App installation permissions
         id: app-permissions
         env:
@@ -37,16 +43,19 @@ jobs:
           client-id: ${{ vars.PORTFOLIO_APP_CLIENT_ID }}
           private-key: ${{ secrets.PORTFOLIO_APP_PRIVATE_KEY }}
           owner: styayur
+          repositories: ${{ steps.scope.outputs.repositories }}
           permission-metadata: read
           permission-actions: ${{ steps.app-permissions.outputs.actions }}
           permission-administration: ${{ steps.app-permissions.outputs.administration }}
           permission-contents: ${{ steps.app-permissions.outputs.contents }}
-          permission-discussions: ${{ steps.app-permissions.outputs.discussions }}
           permission-issues: ${{ steps.app-permissions.outputs.issues }}
           permission-pull-requests: ${{ steps.app-permissions.outputs.pull_requests }}
-          permission-secret-scanning-alerts: ${{ steps.app-permissions.outputs.secret_scanning_alerts }}
           permission-security-events: ${{ steps.app-permissions.outputs.security_events }}
           permission-vulnerability-alerts: ${{ steps.app-permissions.outputs.vulnerability_alerts }}
+      - name: Verify effective installation token scope
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 scripts/observation_scope.py token
       - name: Collect live GitHub portfolio evidence
         id: collect
         env:
