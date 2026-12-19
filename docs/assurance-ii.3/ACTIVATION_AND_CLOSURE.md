@@ -32,7 +32,7 @@ L1 每日 UTC 02:27、08:27、14:27、20:27 检查两库，已执行 Shadow 与 
 |保留 all 并核验公开令牌范围|COMPLETED_BY_CODEX|
 |Administration Read-only|COMPLETED_WITH_OWNER_INTERACTION|
 |Code scanning alerts Read-only|COMPLETED_WITH_OWNER_INTERACTION|
-|Dependabot alerts Read-only|PENDING_OWNER_ACTION|
+|Dependabot alerts Read-only|COMPLETED_WITH_OWNER_INTERACTION|
 |专用 App 注册、安装、配置|COMPLETED_WITH_OWNER_INTERACTION|
 |调度令牌和真实远端回执核验|COMPLETED_BY_CODEX|
 |五条历史差异定向处置|BLOCKED_BY_TOOL|
@@ -49,8 +49,11 @@ L1 每日 UTC 02:27、08:27、14:27、20:27 检查两库，已执行 Shadow 与 
 |[边界变更后](https://github.com/styayur/portfolio-governance/actions/runs/50470408971)|同上|159|42 个 ID 匹配|
 |[Administration 复核](https://github.com/styayur/portfolio-governance/actions/runs/50471696860)|同上|159|42 个 ID 匹配|
 |[Code scanning](https://github.com/styayur/portfolio-governance/actions/runs/50474136933)|Administration、Code scanning alerts 只读|79|42 个 ID 匹配|
+|[Dependabot](https://github.com/styayur/portfolio-governance/actions/runs/50505777682)|Administration、Code scanning alerts、Dependabot alerts 只读|42|42 个 ID 匹配|
 
-按 portfolio-inventory.denied 统计，拒读从 283 降到 159，再降到 79，累计减少 204。最新运行权限快照与实际令牌范围通过，整体结论仍为 failure，证据 PARTIAL。318 条工作流记录中治理证据已验证 162、部分验证 139、不适用 17。Dependabot alerts 尚未授权。Secret scanning 保持冻结。
+按 portfolio-inventory.denied 统计，拒读从 283 降到 159、79，再到 42，累计减少 241。剩余 42 次拒读对应冻结的 Secret scanning 读取。最新运行中 Administration、Code scanning alerts、Dependabot alerts 的注册与安装权限均为只读，Secret scanning 注册与安装均为无；安装选择仍为 all，有效令牌范围和公开清单均匹配。整体结论仍为 failure，证据 PARTIAL。318 条工作流记录中治理证据已验证 162、部分验证 139、不适用 17。Secret scanning 保持冻结。
+
+42 库中，37 库的 Dependabot 告警读取成功，开放告警合计 0。其余 5 库没有可用计数：已归档的 TinySTT、TinyTTS 返回该接口不适用于归档库；gtk-rs-core、sherpa-onnx、three-mesh-bvh 三个 fork 返回未启用 Dependabot 告警。这些仓库未改动安全设置，不计入零告警结论。
 
 36 库告警 API 返回成功，开放代码扫描告警合计 0。34 库取得当前提交分析，Skimmer-Scraper 和 petite-grace 的当前分析计数为 0。另 6 库没有可用告警计数。用所有者只读会话独立复查，已归档的 TinySTT、TinyTTS 返回未启用扫描，gtk-rs-core、mzkpi、sherpa-onnx、three-mesh-bvh 返回未找到分析。这些仓库不计入零告警结论。
 
