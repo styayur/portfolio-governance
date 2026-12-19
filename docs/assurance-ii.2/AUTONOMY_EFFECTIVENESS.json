@@ -1,0 +1,60 @@
+{
+  "as_of": "2026-12-19T08:25:00Z",
+  "actions": {
+    "start_utc": "2026-12-19T08:00:00Z",
+    "end_utc": "2026-12-19T08:25:00Z",
+    "repositories": 6,
+    "measurement_api_reads": 76,
+    "runs": 35,
+    "attempts": 35,
+    "completed_job_seconds": 5616,
+    "artifacts": 10,
+    "artifact_bytes": 14494300,
+    "incomplete": 3,
+    "events": {
+      "workflow_dispatch": 13,
+      "push": 5,
+      "pull_request": 9,
+      "dynamic": 8
+    }
+  },
+  "scope": "Six repositories. Completed job seconds at collection, not billing. API reads cover measurement only. Ledger bytes cover versions 14 to 22.",
+  "natural": {
+    "eligible_failures_detected": 0,
+    "all_failures": "UNKNOWN",
+    "sample": "two main push heads",
+    "recoveries": 0,
+    "recovery_rate": "UNKNOWN",
+    "mttr_seconds": "UNKNOWN",
+    "repair_prs": 0,
+    "acceptance_rate": "UNKNOWN",
+    "central_merges": 0,
+    "false_admissions": "UNKNOWN",
+    "duplicate_mutations": 0,
+    "breaker_trips": 0
+  },
+  "controlled": {
+    "business_read_receipts": 2,
+    "duplicate_events_suppressed": 3,
+    "duplicate_executions": 0,
+    "independent_breaker_denials": 1,
+    "independent_budget_denials": 1,
+    "queue_revocations": 1,
+    "confirmed_checkpoint_recoveries": 1,
+    "encrypted_snapshots_recovered": 2,
+    "production_retries": 0
+  },
+  "assisted": {
+    "scope": "Merged remediation PRs in collection interval only",
+    "tasks": 5,
+    "interventions": 5,
+    "share": 1.0,
+    "all_task_share": "UNKNOWN"
+  },
+  "storage": {
+    "before_bytes": 2143,
+    "after_bytes": 3954,
+    "growth_bytes": 1811
+  },
+  "total_api_consumption": "UNKNOWN"
+}
