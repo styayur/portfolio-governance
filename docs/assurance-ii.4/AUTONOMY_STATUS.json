@@ -1,0 +1,712 @@
+{
+  "as_of_utc": "2026-12-20",
+  "kind": "handover_snapshot",
+  "live_source": "restricted journal and GitHub Actions",
+  "capabilities": {
+    "OBSERVE_ONLY": [
+      "dependency_pilot",
+      "cargo_updater_tracking",
+      "audit_scope_monitor"
+    ],
+    "SANDBOX_VERIFIED": [
+      "L2_isolated_repair"
+    ],
+    "PRODUCTION_ARMED": [
+      "ripple_L1",
+      "OmniRoute-PS_L1",
+      "encrypted_checkpoint_schedule"
+    ],
+    "ACTIVE_WAITING_NATURAL_EVENT": [
+      "L1_eligible_recovery",
+      "independent_dispatch_new_receipt",
+      "backup_slot_overwrite",
+      "next_Cargo_cycle",
+      "new_day_budget_consumption"
+    ],
+    "PRODUCTION_VERIFIED": [
+      "projects_sync",
+      "assurance_watchdog",
+      "journal_schedule",
+      "recovery_poll",
+      "independent_poll",
+      "independent_dispatch_receipts",
+      "native_auto_merge",
+      "Skimmer-Scraper_hosted_npm"
+    ],
+    "BLOCKED": [
+      "selective_history_deletion",
+      "complete_audit",
+      "pilot_bypass_visibility",
+      "central_L3",
+      "production_L2"
+    ],
+    "NOT_APPLICABLE": [
+      "archived_CodeQL_TinySTT",
+      "archived_CodeQL_TinyTTS"
+    ]
+  },
+  "metrics": {
+    "window_utc": "2026-12-19",
+    "scheduled_first_attempts": {
+      "success": 8,
+      "completed": 8,
+      "rate": 1,
+      "public_run_ids": [
+        50457113012,
+        50531906683
+      ],
+      "restricted_counts": {
+        "journal": 3,
+        "recovery": 2,
+        "independent": 1
+      }
+    },
+    "authorized_dispatch_receipts": {
+      "verified": 4,
+      "reserved": 4,
+      "rate": 1,
+      "includes_controlled": true
+    },
+    "natural_L1": {
+      "eligible": 0,
+      "recovered": 0,
+      "rate": null,
+      "mttr": null
+    },
+    "manual_reruns_in_scheduled_sample": {
+      "count": 0,
+      "denominator": 8,
+      "rate": 0
+    },
+    "manual_dependency_repairs": {
+      "II_3": [
+        133
+      ],
+      "II_4": [
+        138
+      ],
+      "scope": "license inventory PRs only"
+    },
+    "portfolio_wide_manual_intervention_rate": null
+  },
+  "last_schedule_failures": {
+    "audit": 49326526372,
+    "pilot": 50259172828
+  },
+  "cargo_last_failures": {
+    "mzk": 49435108316,
+    "developer-security-workspace": 49434956361
+  },
+  "audit": {
+    "run": 50575844141,
+    "trigger": "workflow_dispatch",
+    "conclusion": "failure",
+    "layers": [
+      "registration",
+      "installation",
+      "requested"
+    ],
+    "selection": "all",
+    "reads": {
+      "administration": [
+        "read",
+        "read",
+        "read"
+      ],
+      "security_events": [
+        "read",
+        "read",
+        "read"
+      ],
+      "secret_scanning_alerts": [
+        "none",
+        "none",
+        "none"
+      ],
+      "vulnerability_alerts": [
+        "read",
+        "read",
+        "read"
+      ]
+    },
+    "schema": 2,
+    "status": "PARTIAL",
+    "repositories": [
+      {
+        "repository_id": 1477891960,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "Jielliuq"
+      },
+      {
+        "repository_id": 1362863720,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "LGXT-Assistant"
+      },
+      {
+        "repository_id": 1386888456,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "Nickspeare"
+      },
+      {
+        "repository_id": 1495135856,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "OPin"
+      },
+      {
+        "repository_id": 1401962528,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 2,
+        "name": "OmniRoute-PS"
+      },
+      {
+        "repository_id": 1450106896,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "MISSING",
+        "current_analyses": 0,
+        "name": "Skimmer-Scraper"
+      },
+      {
+        "repository_id": 1402067510,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": null,
+          "code_scanning_alerts": null
+        },
+        "coverage": "NOT_APPLICABLE",
+        "language_coverage": "NOT_APPLICABLE",
+        "current_analyses": null,
+        "name": "TinySTT"
+      },
+      {
+        "repository_id": 1392894388,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": null,
+          "code_scanning_alerts": null
+        },
+        "coverage": "NOT_APPLICABLE",
+        "language_coverage": "NOT_APPLICABLE",
+        "current_analyses": null,
+        "name": "TinyTTS"
+      },
+      {
+        "repository_id": 1473960218,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "V2Wpro"
+      },
+      {
+        "repository_id": 1371635211,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "calligra"
+      },
+      {
+        "repository_id": 1400085574,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 7,
+        "name": "codeforge-engine"
+      },
+      {
+        "repository_id": 1403467202,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "codex-mode-switcher"
+      },
+      {
+        "repository_id": 1388710049,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "developer-security-workspace"
+      },
+      {
+        "repository_id": 1364395119,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "fitimart"
+      },
+      {
+        "repository_id": 1440448445,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 9,
+        "name": "gitpad-plus"
+      },
+      {
+        "repository_id": 1435515075,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "glyphibe"
+      },
+      {
+        "repository_id": 1501881713,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": null,
+          "code_scanning_alerts": null
+        },
+        "coverage": "ERROR",
+        "language_coverage": "UNKNOWN",
+        "current_analyses": null,
+        "name": "gtk-rs-core"
+      },
+      {
+        "repository_id": 1409449480,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "ipa-first-tts"
+      },
+      {
+        "repository_id": 1399679894,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "local-context-engine"
+      },
+      {
+        "repository_id": 1385662827,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "musical-spinningtop"
+      },
+      {
+        "repository_id": 1435188519,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "mzk"
+      },
+      {
+        "repository_id": 1498946961,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": null
+        },
+        "coverage": "ERROR",
+        "language_coverage": "UNKNOWN",
+        "current_analyses": null,
+        "name": "mzkpi"
+      },
+      {
+        "repository_id": 1409441558,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "ogleans"
+      },
+      {
+        "repository_id": 1478679482,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "pearlite727"
+      },
+      {
+        "repository_id": 1451642496,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "MISSING",
+        "current_analyses": 0,
+        "name": "petite-grace"
+      },
+      {
+        "repository_id": 1449400406,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "portfolio-governance"
+      },
+      {
+        "repository_id": 1409472340,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "publishing-workbench"
+      },
+      {
+        "repository_id": 1492906477,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "PARTIAL",
+        "current_analyses": 1,
+        "name": "purqiek"
+      },
+      {
+        "repository_id": 1399208491,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "rhizomaybor"
+      },
+      {
+        "repository_id": 1433866493,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "ripple"
+      },
+      {
+        "repository_id": 1501805191,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": null,
+          "code_scanning_alerts": null
+        },
+        "coverage": "ERROR",
+        "language_coverage": "UNKNOWN",
+        "current_analyses": null,
+        "name": "sherpa-onnx"
+      },
+      {
+        "repository_id": 1462484035,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 4,
+        "name": "siny"
+      },
+      {
+        "repository_id": 1398635384,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 2,
+        "name": "styayur"
+      },
+      {
+        "repository_id": 1362258046,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 1,
+        "name": "styayur.github.io"
+      },
+      {
+        "repository_id": 1446492624,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "terics"
+      },
+      {
+        "repository_id": 1501847208,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": null,
+          "code_scanning_alerts": null
+        },
+        "coverage": "ERROR",
+        "language_coverage": "UNKNOWN",
+        "current_analyses": null,
+        "name": "three-mesh-bvh"
+      },
+      {
+        "repository_id": 1431300746,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 3,
+        "name": "trucli"
+      },
+      {
+        "repository_id": 1393107744,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 10,
+        "name": "vextessera"
+      },
+      {
+        "repository_id": 1378504882,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 2,
+        "name": "whinset"
+      },
+      {
+        "repository_id": 1490898098,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "PARTIAL",
+        "current_analyses": 1,
+        "name": "wumen"
+      },
+      {
+        "repository_id": 1409885379,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "SUCCESS",
+        "language_coverage": "COMPLETE",
+        "current_analyses": 2,
+        "name": "wutnet"
+      },
+      {
+        "repository_id": 1492901801,
+        "alerts": {
+          "secret_scanning_alerts": null,
+          "dependabot_alerts": 0,
+          "code_scanning_alerts": 0
+        },
+        "coverage": "MISSING",
+        "language_coverage": "PARTIAL",
+        "current_analyses": 1,
+        "name": "zakruor"
+      }
+    ],
+    "denied": 42,
+    "policy_frozen": 42,
+    "unexpected_denials": 0
+  },
+  "skimmer": {
+    "workspace_attempt": {
+      "pr": 134,
+      "hosted_run": 50579869366,
+      "conclusion": "failure",
+      "registry_status": 405
+    },
+    "pr": 136,
+    "merge": "a97daff90a273eefe0da551e833e47b805f8c30f",
+    "ci": 50580779352,
+    "security": 50580779320,
+    "hosted_npm_runs": [
+      {
+        "id": 50581805255,
+        "conclusion": "success",
+        "existing_group": true,
+        "registry_get": 0
+      },
+      {
+        "id": 50581806172,
+        "conclusion": "success",
+        "registry_get": 145,
+        "internal_name_hits": 0,
+        "closed_pr": 135,
+        "created_pr": 137
+      }
+    ],
+    "registry_packages": 118,
+    "pinned_archives": 4,
+    "notices": 122,
+    "unit_passed": 429,
+    "unit_skipped": 1,
+    "release_tests": 23,
+    "local_chromium_regressions": 5,
+    "hosted_chromium_shards": 10,
+    "main_ci": 50581801134,
+    "notice_repair": {
+      "child_pr": 138,
+      "child_ci": 50582085520,
+      "parent_pr": 137,
+      "manual_workflow_approvals": 3,
+      "parent_ci": 50582262339,
+      "parent_security": 50582262283,
+      "native_merge": "71f2a4a8c8562f49cb8916055b4a6f7166912ee0",
+      "main_validation": 50583858852,
+      "main_validation_result": "success"
+    },
+    "native_promotion": {
+      "pr": 139,
+      "merge": "588611a7e760042c401067d8014c61f49da0f854",
+      "ci": 50583796390,
+      "security": 50583796368,
+      "template_sha256": "38c824e0f87aad773c0c8d3b68e4bec4496e8b61ed7e25af0429df235ab7ca24"
+    }
+  },
+  "native_promotion": {
+    "repo": "local-context-engine",
+    "pr": 61,
+    "merge": "0f01980072bf05b093926d2af07a1b9c1606214f",
+    "template_sha256": "38c824e0f87aad773c0c8d3b68e4bec4496e8b61ed7e25af0429df235ab7ca24"
+  },
+  "post_window": {
+    "2026-12-20": {
+      "natural_journal_first_attempt": "success",
+      "budget_reconciliation": "ok",
+      "checkpoint_rotation": "filling"
+    }
+  }
+}
