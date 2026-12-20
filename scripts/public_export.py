@@ -30,7 +30,7 @@ def denial_counts(errors, evidence):
         and evidence[field].get("secret_scanning_alerts", "none") == "none" for field in LAYERS)
     denials = [x for x in errors if x.get("error_category") == "PERMISSION"]
     expected = sum(frozen and x.get("endpoint") == "secret_scanning" for x in denials)
-    return dict(denied=len(denials), frozen_secret_reads=expected,
+    return dict(denied=len(denials), policy_frozen=expected,
                 unexpected_denials=len(denials) - expected)
 
 
@@ -104,7 +104,8 @@ def export(root):
     ]:
         (output / (filename + ".json")).write_text(json.dumps(payload, indent=2) + "\n")
     (output / "audit-summary.md").write_text(
-        f"## Portfolio audit {status}\n\nPublic repositories {len(repos)}. Denied reads {counts['denied']}. Frozen {counts['frozen_secret_reads']}. Unexpected {counts['unexpected_denials']}. "
+        f"## Portfolio audit {status}\n\nPublic repositories {len(repos)}. "
+        f"Denied reads {counts['denied']}. Frozen {counts['policy_frozen']}. Unexpected {counts['unexpected_denials']}. "
         f"Workflow observations {len(rows)}. See sanitized JSON for results.\n")
     if sum(f.stat().st_size for f in output.iterdir()) > POLICY["audit_artifact_bytes"]:
         raise ValueError("Audit export budget exceeded")
