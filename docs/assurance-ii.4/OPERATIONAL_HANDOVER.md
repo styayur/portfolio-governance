@@ -22,7 +22,7 @@
 |PRODUCTION_ARMED|ripple、OmniRoute-PS 的 L1 和定时加密备份已启用|
 |ACTIVE_WAITING_NATURAL_EVENT|首个合格恢复、新事件独立派发、下一日实际预算消费和第八代覆盖轮换|
 |PRODUCTION_VERIFIED|Projects、Watchdog、受限日志、双库轮询、独立回执及仓库原生自动合并已有生产实证|
-|BLOCKED|五条历史差异、完整审计、Pilot 绕过证据、中央 L3、无写身份的生产 L2|
+|BLOCKED|完整审计、Pilot 绕过证据、中央 L3、无写身份的生产 L2|
 |NOT_APPLICABLE|已归档 TinySTT、TinyTTS 的当前代码扫描|
 
 ## 自动验收与处置
@@ -49,4 +49,4 @@
 
 ## 移交边界
 
-继续在既有仓库内处理例外和轮换。只有重大治理故障、长期自治失效或明确的新能力需求才重启 Assurance 工程。
+Assurance II 系列工程已结束。五条历史编辑的低风险已由所有者接受，其余例外和轮换由常态运维接管。只有重大治理故障、长期自治失效或明确的新能力需求才重启 Assurance 工程。

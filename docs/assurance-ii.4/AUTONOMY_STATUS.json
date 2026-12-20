@@ -34,7 +34,6 @@
       "Skimmer-Scraper_hosted_npm"
     ],
     "BLOCKED": [
-      "selective_history_deletion",
       "complete_audit",
       "pilot_bypass_visibility",
       "central_L3",
@@ -708,5 +707,16 @@
       "budget_reconciliation": "ok",
       "checkpoint_rotation": "filling"
     }
+  },
+  "assurance_ii": "CLOSED",
+  "historical_edits": {
+    "objects": 4,
+    "revisions": 5,
+    "severity": "LOW",
+    "priority": "P3",
+    "status": "OWNER_ACCEPTED_RESIDUAL_RISK",
+    "accepted_on": "2026-12-20",
+    "revisions_deleted": false,
+    "owner_action_required": false
   }
 }

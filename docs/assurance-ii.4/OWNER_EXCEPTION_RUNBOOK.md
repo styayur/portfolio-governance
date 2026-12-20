@@ -2,11 +2,12 @@
 
 日常观察由 GitHub Actions 执行。没有自然事件时无需手动制造测试。状态变化写入受限账本并在日志中生成 notice 或 warning。任务本身失败时检查 GitHub Actions 通知。尚未验证站外通知送达。
 
+五条历史编辑已按 P3（低）结案，状态为 `OWNER_ACCEPTED_RESIDUAL_RISK`。保留现有脱敏及附件、日志处置记录，不恢复原文、不提交 Support 请求、不重写历史。仅发现超出[已接受范围](RESIDUAL_RISK_REGISTER.md)的新安全证据时重新评估。
+
 ## 需要所有者判断的事项
 
-1. 五条历史差异。仅使用受限交接目录中的 SUPPORT_DRAFT.md，核对对象、UTC 时间及原差异。若界面提供 Delete revision from history，仅删除匹配版本，保留现有正文和其他历史。逐项复查删除时间并记录剩余数量。没有入口时由所有者确认后提交脱敏草稿。不要附原文、令牌或截图。
-2. Audit App 保持现状。若所有者另行决定缩小安装范围，先核对 policy/observation-scope.json 的全部 ID、可见性和数量，再检查保存后选择、注册和安装权限及实际令牌集合。任何偏差都停发令牌，保留只读边界。不要为消除红灯启用 Secret scanning。
-3. Pilot 的规则绕过字段不可见时维持 PARTIAL。中央 L3 缺可信根授权时返回 DENY_NO_OWNER_GRANT。不得用旧摘要、普通合并或可见的必需检查代替授权。仅在有具体可复现、可隔离修复的缺陷时，另行申请单库 L2 身份，完成后撤销。
+1. Audit App 保持现状。若所有者另行决定缩小安装范围，先核对 policy/observation-scope.json 的全部 ID、可见性和数量，再检查保存后选择、注册和安装权限及实际令牌集合。任何偏差都停发令牌，保留只读边界。不要为消除红灯启用 Secret scanning。
+2. Pilot 的规则绕过字段不可见时维持 PARTIAL。中央 L3 缺可信根授权时返回 DENY_NO_OWNER_GRANT。不得用旧摘要、普通合并或可见的必需检查代替授权。仅在有具体可复现、可隔离修复的缺陷时，另行申请单库 L2 身份，完成后撤销。
 
 ## 值班处理
 
