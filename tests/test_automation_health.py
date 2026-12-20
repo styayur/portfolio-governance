@@ -269,3 +269,14 @@ def test_project_incomplete_readback_only(monkeypatch):
     with pytest.raises(RuntimeError, match="permission denied"):
         sync.confirm_write({"styayur/example"}, "subject", "item", "Backlog")
     assert delays == [2, 5]
+
+
+def test_freeze_requires_positive_app_evidence():
+    from public_export import denial_counts
+    errors = [dict(endpoint=k, error_category="PERMISSION") for k in ("secret_scanning", "dependabot")]
+    proof = dict(authentication="GITHUB_APP_INSTALLATION", registration_permissions=dict(metadata="read"),
+                 granted_permissions=dict(metadata="read"), requested_permissions=dict(metadata="read"))
+    assert denial_counts(errors, proof) == dict(denied=2, frozen_secret_reads=1, unexpected_denials=1)
+    assert denial_counts(errors, {})["unexpected_denials"] == 2
+    proof["registration_permissions"]["secret_scanning_alerts"] = "read"
+    assert denial_counts(errors, proof)["unexpected_denials"] == 2
