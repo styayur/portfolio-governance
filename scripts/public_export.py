@@ -21,6 +21,19 @@ def enum(value, choices):
     return value if isinstance(value, str) and value in choices else "UNKNOWN"
 
 
+LAYERS = ("registration_permissions", "granted_permissions", "requested_permissions")
+
+
+def denial_counts(errors, evidence):
+    frozen = evidence.get("authentication") == "GITHUB_APP_INSTALLATION" and all(
+        evidence.get(field, {}).get("metadata") == "read"
+        and evidence[field].get("secret_scanning_alerts", "none") == "none" for field in LAYERS)
+    denials = [x for x in errors if x.get("error_category") == "PERMISSION"]
+    expected = sum(frozen and x.get("endpoint") == "secret_scanning" for x in denials)
+    return dict(denied=len(denials), policy_frozen=expected,
+                unexpected_denials=len(denials) - expected)
+
+
 def export(root):
     def load(file, default):
         path = root / file
@@ -41,13 +54,20 @@ def export(root):
         ids[r["full_name"]] = rid
         alerts = {key: count(r[key].get("count")) if r[key].get("status") == "OK" else None
                   for key in ALERTS if isinstance(r.get(key), dict)}
+        coverage = r.get("codeql_coverage", {})
         inventory.append(dict(repository_id=rid, alerts=alerts,
+                              coverage=enum(coverage.get("status"), {
+                                  "SUCCESS", "FAILED", "MISSING", "PENDING", "DISABLED",
+                                  "PERMISSION", "ERROR", "NOT_APPLICABLE"}),
+                              language_coverage=enum(coverage.get("language_coverage", {}).get("status"),
+                                                     {"COMPLETE", "PARTIAL", "MISSING", "NOT_APPLICABLE"}),
                               current_analyses=count(r.get("codeql_coverage", {}).get("current_analysis_count"))))
     if not repos or meta.get("repo_count") != len(repos) or not isinstance(meta.get("errors"), list):
         status = "FAILED"
     elif (status == "COMPLETE") != (not meta["errors"]):
         status = "FAILED"
-    denied = sum(x.get("error_category") == "PERMISSION" for x in meta.get("errors", []))
+    evidence = load("app-permissions.json", {})
+    counts = denial_counts(meta.get("errors", []), evidence)
     rows = []
     for row in load("automation-health.json", []):
         rid = ids[row["repository"]]
@@ -61,7 +81,7 @@ def export(root):
                          expectation=enum(row["expectation"], {"REQUIRED_CI", "REQUIRED_SECURITY",
                              "SCHEDULED_GOVERNANCE", "SCHEDULED_SYNC", "ON_DEMAND_DEPLOYMENT",
                              "ON_DEMAND_RELEASE", "OPTIONAL", "INTENTIONALLY_DISABLED", "ARCHIVED", "UPSTREAM_FORK"})))
-    app = load("app-permissions.json", {}).get("granted_permissions", {})
+    app = evidence.get("granted_permissions", {})
     perms = {k: enum(app.get(k, "none"), {"read", "write", "none"}) if app else "UNKNOWN" for k in PERMISSIONS}
     sources = [{"repository_id": ids[k], "status": enum(v.get("status"), {"verified", "unverified"})}
                for k, v in load("special-sources.json", {}).items()]
@@ -74,13 +94,18 @@ def export(root):
     output = root / "publish"
     output.mkdir()
     for filename, payload in [
-        ("portfolio-inventory", dict(schema=2, status=status, repositories=inventory, denied=denied)),
+        ("portfolio-inventory", dict(schema=2, status=status, repositories=inventory, **counts)),
+        ("audit-scope", dict(selection=enum(evidence.get("selection"), {"all", "selected"}),
+                             reads={key: [enum(evidence[field].get(key, "none"), {"read", "write", "none"})
+                                          if evidence.get(field) else "UNKNOWN" for field in LAYERS]
+                                    for key in PERMISSIONS[:4]})),
         ("automation-health", rows), ("app-permissions", perms),
         ("special-sources", sources), ("pages-versions", pages)
     ]:
         (output / (filename + ".json")).write_text(json.dumps(payload, indent=2) + "\n")
     (output / "audit-summary.md").write_text(
-        f"## Portfolio audit {status}\n\nPublic repositories {len(repos)}. Denied reads {denied}. "
+        f"## Portfolio audit {status}\n\nPublic repositories {len(repos)}. "
+        f"Denied reads {counts['denied']}. Frozen {counts['policy_frozen']}. Unexpected {counts['unexpected_denials']}. "
         f"Workflow observations {len(rows)}. See sanitized JSON for results.\n")
     if sum(f.stat().st_size for f in output.iterdir()) > POLICY["audit_artifact_bytes"]:
         raise ValueError("Audit export budget exceeded")
