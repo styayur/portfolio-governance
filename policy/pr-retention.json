@@ -71,17 +71,17 @@
     "head": "a0bdb2a43f04d92ba9aea44e75919a1d28ec723a",
     "evidence": "https://github.com/styayur/calligra/pull/101"
   },
-  "styayur/codeforge-engine#89": {
+  "styayur/Ergondesu#89": {
     "category": "ACTIVE",
     "reason": "继续 Genesis G1 的安全整改、MCP、取消及快照时间戳迁移",
     "blocker": "外部客户端 diagnostics_run、完整场景、中断和真实平台证据未齐",
     "resume": "外部调用、取消、跨平台安装与新 Timestamp 兼容性全部验证",
     "next": "保留 Genesis 分支。#95 所涉三文件试合并无冲突，接入时复跑 Rust 1.90 和外部 Agent 场景",
     "head": "dd02394af4374edca378e84a24ef8b7507852b19",
-    "evidence": "https://github.com/styayur/codeforge-engine/pull/89"
+    "evidence": "https://github.com/styayur/Ergondesu/pull/89"
   },
-  "styayur/codeforge-engine#96": {
-    "evidence": "https://github.com/styayur/codeforge-engine/actions/runs/49995060882/job/154107613404",
+  "styayur/Ergondesu#96": {
+    "evidence": "https://github.com/styayur/Ergondesu/actions/runs/49995060882/job/154107613404",
     "head": "4d5223e40466507495aa5b51d197ef905bf833d8",
     "category": "BLOCKED",
     "reason": "评估 #95 之外的 Rust 更新",
@@ -89,8 +89,8 @@
     "resume": "Rust 1.90、双平台构建和原生绑定回归通过",
     "next": "与 #97 联测 Tauri 迁移。保留 GLib 回补及 1.90 下限，单独验证与桌面无关的依赖"
   },
-  "styayur/codeforge-engine#97": {
-    "evidence": "https://github.com/styayur/codeforge-engine/pull/97",
+  "styayur/Ergondesu#97": {
+    "evidence": "https://github.com/styayur/Ergondesu/pull/97",
     "head": "ab3106c3ef3e6014ec6b14b8af43684ff40d50fe",
     "category": "BLOCKED",
     "reason": "评估 #95 之外的桌面组件更新",
