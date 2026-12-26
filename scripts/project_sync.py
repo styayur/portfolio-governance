@@ -218,6 +218,12 @@ def execute(public, issues, apply=False):
                   attempted=0, confirmed=0, read_back=0, blocked=0, missing_count=0)
     try:
         field, changes, untouched = plan(public, issues)
+        # A manual preview covers one deterministic batch. The scheduled path
+        # still rejects an oversized plan and cannot silently apply a subset.
+        if os.getenv("GITHUB_EVENT_NAME") == "workflow_dispatch" and len(changes) > MAX_ITEMS:
+            keys = sorted(changes)[:MAX_ITEMS]
+            report["deferred"] = len(changes) - len(keys)
+            changes = {key: changes[key] for key in keys}
         report.update(items=len(changes), fields=sum(v[0] == "initialize" for v in changes.values()),
                       untouched=untouched)
         for key, (op, _, desired) in changes.items():
@@ -264,9 +270,9 @@ def execute(public, issues, apply=False):
                 report["read_back"] += 1
                 rec["status"] = "VERIFIED"
                 checkpoint(report)
-        report["status"] = "PASS"
+        report["status"] = "BATCH_COMPLETE" if report.get("deferred") else "PASS"
     finally:
-        if report["status"] != "PASS":
+        if report["status"] == "BLOCKED":
             report["blocked"] = max(1, len(report["plan"]) - report["read_back"])
             report["missing_count"] = report["blocked"]
         checkpoint(report)
