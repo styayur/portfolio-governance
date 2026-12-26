@@ -51,7 +51,7 @@ and policy links in [repository admissions](../policy/repository-admissions.json
 
 ## Phase 2 checks and evidence
 
-See the [dependency pilot](dependency-pilot.md), the
+See the [retired dependency pilot](dependency-pilot.md), the
 [repository admission profiles](repository-admission.md), and the
 [release integrity evidence](release-integrity.md).
 

@@ -56,8 +56,10 @@ def test_manual_approval_is_not_wired_to_a_live_workflow():
     assert policy['commands']['approve'] == '/portfolio approve-manual'
 
 
-def test_native_automerge_does_not_execute_untrusted_heads():
-    path = ROOT / '.github/workflows/native-automerge.yml'
+def test_dependency_observer_is_archived_and_never_had_write_access():
+    assert not (ROOT / '.github/workflows/native-automerge.yml').exists()
+    assert not any('dependency_governance.py' in p.read_text() for p in workflow_files())
+    path = ROOT / 'evidence/retired/dependency-pilot.yml'
     text = path.read_text()
     data = yaml.safe_load(text)
     triggers = data.get('on', data.get(True, {}))

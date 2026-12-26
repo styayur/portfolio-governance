@@ -29,7 +29,7 @@
     "complexChanges": "BLOCKED",
     "modelGovernanceRuntime": false,
     "automaticRepairBots": false,
-    "automaticMergeRollout": "Phase 2 pilot observes eligibility. Existing automation outside the pilots is measured separately."
+    "automaticMergeRollout": "Each repository controls eligibility through its local policy and GitHub Rulesets. The central pilot is retired."
   },
   "archiveControl": {
     "authority": "repository-owner",

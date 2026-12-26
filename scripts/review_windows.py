@@ -6,7 +6,6 @@ import subprocess
 WINDOWS = [
     ("portfolio-governance", "project-sync", "2026-12-19T01:43"),
     ("portfolio-governance", "portfolio-audit", "2026-12-21T01:23"),
-    ("portfolio-governance", "native-automerge", "2026-12-22T02:31"),
     ("mzk", "cargo", "2027-01-01T01:00"),
     ("compoto", "cargo", "2027-01-01T01:00"),
 ]

@@ -1,7 +1,9 @@
 # Dependency maintenance pilot
 
-The protected main workflow observes two public repositories. It only reads
-GitHub evidence. It cannot enable a merge, alter permissions or deploy.
+The [archived observer](../evidence/retired/dependency-pilot.yml) sampled
+two repositories. It could not enable merges, alter permissions or deploy.
+The following criteria describe historical observations. For current changes,
+use [repository-local native checks](native-governance-lifecycle.md).
 An observation describes the recorded commits at collection time. Never
 replay a stored `WOULD_ALLOW` as permission to write.
 
