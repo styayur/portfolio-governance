@@ -14,7 +14,7 @@ Both categories use the policy in
 - Dependabot checks for ordinary updates at 09:00 Asia/Singapore on the 1st and
   15th of each month, with a limit of three ordinary version PRs per ecosystem
   configuration entry.
-- Compatible patch/minor updates use native auto-merge subject to existing CI,
+- Repository-local policies determine whether compatible patch or minor updates qualify for native auto-merge subject to existing CI,
   Rulesets, and trust-root restrictions. A group name is not compatibility
   evidence; mixed major metadata or complex failures remain `BLOCKED`.
 - Ordinary major upgrades do not auto-merge. Existing compatibility constraints
@@ -86,8 +86,8 @@ merging. A neutral scan with missing configurations requires investigation.
 
 ## Recover denied audit reads
 
-Use the same run's `app-permissions.json` and `app-permission-gaps.json`.
-The latter groups observed denials. The inventory retains every original
+Use the same run’s `app-permissions.json`, `audit-scope.json` and summary.
+Detailed permission gaps stay on the runner. The inventory retains every original
 error and still fails incomplete collection. Missing optional permissions
 without a matching denial do not justify a grant.
 
@@ -99,8 +99,7 @@ without a matching denial do not justify a grant.
 | Secret scanning alerts | `secret_scanning_alerts` | Open secret alerts |
 
 For `UNAVAILABLE`, compare the [App registration](https://github.com/settings/apps)
-and [installed App](https://github.com/settings/installations). Request only
-the matching read access under Permissions & events. The installation owner
+and [installed App](https://github.com/settings/installations). Keep secret alert access frozen. Escalate other missing reads to the owner. The installation owner
 must approve new permissions. For `REQUESTED_BUT_DENIED` verify the selected
 repositories, feature availability and endpoint requirements before changing
 any grant. Investigate unknown endpoints separately. Never substitute a

@@ -1,6 +1,8 @@
-# Portfolio automation credentials
+# Portfolio operations
 
 ## Workflows
+
+- `assurance-watchdog.yml` checks the latest scheduled runs and artifacts daily with read-only access.
 
 - `portfolio-audit.yml` runs weekly and uploads live public-repository evidence.
 - `project-sync.yml` runs daily and mirrors open public issues and pull requests into the user-owned **Styayur Portfolio** Project V2.
@@ -10,10 +12,13 @@
 ## Audit evidence
 
 Run `python scripts/audit_portfolio.py --output-dir evidence/current` for a public
-inventory. The scheduled workflow collects into a fresh runner temporary
-directory identified by run ID and attempt, then uploads `portfolio-inventory.json`,
-`raw-github.json`, and `audit-summary.md`. Local `evidence/current/` output is
-gitignored. Historical snapshots remain available in `evidence/baseline/`.
+inventory. Never publish raw local output. Hosted collection uses a fresh
+runner directory. Only the allowlisted summaries from `scripts/public_export.py`
+are uploaded. Inspect `audit-summary.md`, `portfolio-inventory.json`,
+`audit-scope.json`, `app-permissions.json`, `automation-health.json`,
+`special-sources.json` and `pages-versions.json`. The following detailed
+fields describe runner-local evidence. A denied read remains unknown even
+when a policy intentionally withholds the permission.
 
 Collection status in `meta.status` is `COMPLETE`, `PARTIAL`, or `FAILED`. API
 errors retain their category, HTTP status and command exit code in `api_status`
@@ -83,7 +88,17 @@ GitHub's platform currently does not grant fine-grained personal access tokens o
 - Secret: `PORTFOLIO_APP_PRIVATE_KEY`.
 - Secret: `PORTFOLIO_PROJECT_TOKEN`.
 
-The app installation is limited to `styayur` and all current/future repositories owned by that account. Repository permissions are read-only except Projects, while the classic token is restricted to the `project` scope.
+Both workflows verify the owner, public visibility, names and IDs against
+[the reviewed inventory](../policy/observation-scope.json) before issuance,
+then verify the exact repository set of the resulting read token. Update
+the inventory through a reviewed PR whenever the public set changes. Check
+the actual installation selection in the audit run. Keep secret alert access
+frozen. Never put a local administrator credential into Actions.
+
+Dispatch Project sync on main without inputs for a dry run. Inspect the
+counts and digest. The scheduled run applies bounded changes and reads
+them back. A manual apply requires the exact reviewed digest. Investigate
+blocked plans and stale snapshots before retrying.
 
 ## Rotation
 

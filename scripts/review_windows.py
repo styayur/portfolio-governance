@@ -8,7 +8,7 @@ WINDOWS = [
     ("portfolio-governance", "portfolio-audit", "2026-12-21T01:23"),
     ("portfolio-governance", "native-automerge", "2026-12-22T02:31"),
     ("mzk", "cargo", "2027-01-01T01:00"),
-    ("developer-security-workspace", "cargo", "2027-01-01T01:00"),
+    ("compoto", "cargo", "2027-01-01T01:00"),
 ]
 
 

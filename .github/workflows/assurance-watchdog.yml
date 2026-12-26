@@ -6,8 +6,6 @@ on:
 permissions:
   actions: read
   contents: read
-  checks: read
-  pull-requests: read
 jobs:
   observe:
     if: github.ref == 'refs/heads/main'
@@ -17,7 +15,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Inspect scheduled evidence and bounded shadow sample
+      - name: Check scheduled runs and unexpired evidence
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/sentinel.py

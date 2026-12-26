@@ -1,6 +1,6 @@
 # Repository admission
 
-Declare the repository once in `policy/repository-admissions.json`. Select a
+Declare the verification profile in `policy/repository-admissions.json`. Select a
 profile and record the default branch, lifecycle, native verification and its
 required contexts, release and deployment routes, dependency update
 ecosystems, observed scan policy and private reporting route. Set the default
@@ -22,4 +22,7 @@ repository-native evidence.
 
 OPin is the example for locked uv CI and protected Pages from main:/docs. Its
 existing reporting policy provides GitHub private advisories and email.
-The Project workflow discovers public repositories directly from GitHub.
+Review the public name and numeric ID in [observation scope](../policy/observation-scope.json).
+Confirm the owner and visibility against GitHub. On renames preserve the ID
+and check lifecycle overrides, source checks and Pages paths. Audit and
+Project sync stop on inventory drift. Verify both on main after merging.

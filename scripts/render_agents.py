@@ -70,7 +70,7 @@ def workflows(path: Path):
             if line.startswith('name:'):
                 name = line.split(':', 1)[1].strip()
                 break
-        if 'codeforge' in (wf.name + ' ' + name).casefold():
+        if wf.stem in {'portfolio-gate', 'reusable-portfolio-gate'} or 'codeforge' in (wf.name + ' ' + name).casefold():
             continue
         rows.append({'path': str(wf.relative_to(path)), 'name': name or wf.stem})
     return rows
