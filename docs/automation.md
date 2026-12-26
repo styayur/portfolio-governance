@@ -98,7 +98,12 @@ frozen. Never put a local administrator credential into Actions.
 Dispatch Project sync on main without inputs for a dry run. Inspect the
 counts and digest. The scheduled run applies bounded changes and reads
 them back. A manual apply requires the exact reviewed digest. Investigate
-blocked plans and stale snapshots before retrying.
+blocked plans and stale snapshots before retrying. Scheduled runs reject
+oversized plans. For a backlog, a manual preview selects at most 20 items
+in stable ID order. Review the digest for each batch and check attempted,
+confirmed and read-back counts after applying. `BATCH_COMPLETE` with a
+positive `deferred` count covers only that batch. Repeat from a fresh preview
+until no changes remain. Never replay a failed mutation.
 
 ## Rotation
 

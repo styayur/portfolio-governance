@@ -280,3 +280,24 @@ def test_freeze_requires_positive_app_evidence():
     assert denial_counts(errors, {})["unexpected_denials"] == 2
     proof["registration_permissions"]["secret_scanning_alerts"] = "read"
     assert denial_counts(errors, proof)["unexpected_denials"] == 2
+
+
+def test_reviewed_project_batch_preserves_limits_and_detects_drift(monkeypatch, tmp_path):
+    monkeypatch.setattr(sync, "OUT", tmp_path / "checkpoint.json")
+    changes = {f"key{i:02}": ("add", None, None) for i in range(sync.MAX_ITEMS + 1)}
+    monkeypatch.setattr(sync, "plan", lambda *_: ({}, changes, 0))
+    monkeypatch.setattr(sync, "authorized", lambda: True)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "schedule")
+    with pytest.raises(RuntimeError, match="budget"):
+        sync.execute(set(), [], True)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "workflow_dispatch")
+    first = sync.execute(set(), [])
+    assert first["status"] == "BATCH_COMPLETE" and first["deferred"] == 1
+    assert first["items"] == len(first["plan"]) == sync.MAX_ITEMS and first["attempted"] == 0
+    changes = dict(reversed(list(changes.items())))
+    assert sync.execute(set(), [])["digest"] == first["digest"]
+    monkeypatch.setenv("APPROVED_PLAN", first["digest"])
+    del changes["key00"]
+    with pytest.raises(RuntimeError, match="Reviewed plan changed"):
+        sync.execute(set(), [], True)
+    assert json.loads(sync.OUT.read_text())["attempted"] == 0
