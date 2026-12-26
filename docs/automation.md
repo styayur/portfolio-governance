@@ -3,12 +3,13 @@
 ## Workflows
 
 - `assurance-watchdog.yml` checks the latest scheduled runs and artifacts daily with read-only access.
-
 - `portfolio-audit.yml` runs weekly and uploads live public-repository evidence.
 - `project-sync.yml` runs daily and mirrors open public issues and pull requests into the user-owned **Styayur Portfolio** Project V2.
 - `self-governance.yml` runs the central policy tests.
 - The former central dependency pilot is [archived](dependency-pilot.md). Its filename referred to auto-merge, but it only observed candidates. Product repositories retain their local workflows.
 - `reusable-portfolio-gate.yml` is retired. It is not an executable workflow; the historical copy is `evidence/retired/reusable-portfolio-gate.yml`.
+
+See the [consolidation verification](PORTFOLIO-CONSOLIDATION.zh-CN.md) for the migration snapshot and rollback steps.
 
 ## Audit evidence
 
