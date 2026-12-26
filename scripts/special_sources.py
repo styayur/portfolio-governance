@@ -8,7 +8,7 @@ from audit_portfolio import gh_json
 
 
 def check(name, read):
-    root = "apps/desktop/" if name == "local-context-engine" else ""
+    root = "apps/desktop/" if name == "AnamaAura" else ""
     manifest = json.loads(read(root + "package.json"))
     packages = json.loads(read(root + "package-lock.json"))["packages"]
     versions = {}
@@ -31,7 +31,7 @@ def check(name, read):
                 == manifest["dependencies"]["@muyajs/core"]):
             raise ValueError("workspace drift")
         versions[local["name"]] = local["version"]
-    elif name == "local-context-engine":
+    elif name == "AnamaAura":
         for key, spec in {
             "@typescript/native": manifest["devDependencies"]["@typescript/native"],
             "@typescript/old": packages["node_modules/typescript"]["dependencies"]["@typescript/old"],

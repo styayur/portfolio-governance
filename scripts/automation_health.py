@@ -156,7 +156,7 @@ def collect(folder):
             raise ValueError("Non-public inventory")
         name = repo["full_name"]
         inactive = repo["archived"] or repo["fork"]
-        if not inactive and repo["name"] in ("Skimmer-Scraper", "rhizomaybor", "local-context-engine"):
+        if not inactive and repo["name"] in ("Skimmer-Scraper", "rhizomaybor", "AnamaAura"):
             sources[name] = dict(sha=repo["default_branch_sha"], **observe(repo))
         if not inactive and repo.get("has_pages"):
             pages[name] = pages_version(repo["name"], approvals.get(name))

@@ -59,10 +59,10 @@ def test_installation_scope(monkeypatch):
 def test_reviewed_installation_set():
     from observation_scope import verify
     row = dict(owner=dict(id=324560549, login="styayur"), name="example", id=1, visibility="public", private=False)
-    assert verify({"example": 1}, [row], True) == "example"
+    assert verify({"example": 1}, [row]) == "example"
     for rows in ([], [dict(row, private=True)], [dict(row, id=2)], [row, row]):
         with pytest.raises(ValueError):
-            verify({"example": 1}, rows, True)
+            verify({"example": 1}, rows)
 
 
 def test_live_bypass_evidence_required(monkeypatch):
@@ -77,3 +77,12 @@ def test_live_bypass_evidence_required(monkeypatch):
     assert sentinel.ruleset_visibility("ogleans", rules) == "BLOCKED"
     assert sentinel.ruleset_visibility("whinset", rules) == "UNKNOWN"
     assert sentinel.ruleset_visibility("ogleans", []) == "UNKNOWN"
+
+
+def test_preflight_fails_closed_on_unreviewed_public_inventory():
+    from observation_scope import verify
+    row = dict(owner=dict(id=324560549, login="styayur"), name="example", id=1, visibility="public", private=False)
+    assert verify({"example": 1}, [row]) == "example"
+    for extra in (row, dict(row, name="new", id=2), dict(row, private=True), dict(row, owner=dict(id=9, login="other"))):
+        with pytest.raises(ValueError):
+            verify({"example": 1}, [row, extra])

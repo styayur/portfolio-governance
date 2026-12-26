@@ -33,13 +33,14 @@ def test_evidence_gate_is_not_an_executable_workflow():
 
 
 def test_caller_template_is_outside_executable_workflow_directory():
-    template = ROOT / 'templates/caller-portfolio-gate.yml'
+    assert not (ROOT / 'templates/caller-portfolio-gate.yml').exists()
+    template = ROOT / 'evidence/retired/caller-portfolio-gate.yml'
     assert template.exists()
     assert 'PINNED_CENTRAL_SHA' in template.read_text()
     assert not (ROOT / '.github/workflows/portfolio-gate.yml').exists()
 
 
-def test_evidence_matrix_covers_all_public_repositories():
+def test_historical_evidence_matrix_preserves_original_population():
     matrix = yaml.safe_load((ROOT / 'policy/evidence-matrix.v1.json').read_text())
     assert len(matrix['repositories']) == 30
     assert {'styayur/petite-grace', 'styayur/Skimmer-Scraper'} <= set(matrix['repositories'])
@@ -83,3 +84,25 @@ def test_agent_rendering_does_not_restore_retired_codeforge_checks(tmp_path):
     assert policy['automaticChecks'] is False
     assert policy['requiredStatusChecks'] is False
     assert policy['releaseDependencies'] is False
+
+
+def test_watchdog_is_read_only_and_never_samples_pr_heads():
+    data = yaml.safe_load((ROOT / '.github/workflows/assurance-watchdog.yml').read_text())
+    assert data['permissions'] == {'contents': 'read', 'actions': 'read'}
+    assert data['jobs']['observe']['if'] == "github.ref == 'refs/heads/main'"
+    code = (ROOT / 'scripts/sentinel.py').read_text()
+    assert 'pulls?' not in code and 'evaluate(' not in code
+
+
+def test_retired_tooling_cannot_install_a_gate():
+    for path in ('.github/mcp.json', 'scripts/bootstrap_governance_prs.py', 'scripts/apply_rulesets.py'):
+        assert not (ROOT / path).exists()
+
+
+def test_agent_guide_omits_retired_callers(tmp_path):
+    from scripts.render_agents import workflows
+    directory = tmp_path / '.github/workflows'
+    directory.mkdir(parents=True)
+    for name in ('portfolio-gate', 'reusable-portfolio-gate', 'ci'):
+        (directory / (name + '.yml')).write_text('name: ' + name)
+    assert [row['name'] for row in workflows(tmp_path)] == ['ci']

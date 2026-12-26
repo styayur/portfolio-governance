@@ -7,15 +7,14 @@ import subprocess
 import sys
 
 
-def verify(expected, rows, exact):
-    if not expected or not all(re.fullmatch(r"[A-Za-z0-9_.-]+", k) and type(v) is int
+def verify(expected, rows):
+    if not expected or not all(re.fullmatch(r"[A-Za-z0-9_.-]+", k) and type(v) is int and v > 0
                                for k, v in expected.items()):
         raise ValueError("Invalid inventory")
     observed = {r["name"]: r["id"] for r in rows
-                if r.get("private") is False and r.get("visibility") == "public"
+                if type(r.get("id")) is int and r.get("private") is False and r.get("visibility") == "public"
                 and r["owner"]["id"] == 324560549 and r["owner"]["login"] == "styayur"}
-    if (not expected.items() <= observed.items() or len(set(expected.values())) != len(expected)
-            or (exact and (len(rows) != len(expected) or expected != observed))):
+    if len(rows) != len(observed) or expected != observed or len(set(expected.values())) != len(expected):
         raise ValueError("Scope mismatch")
     return ",".join(sorted(expected))
 
@@ -29,7 +28,7 @@ def main():
         stderr=subprocess.DEVNULL, timeout=45))
     if exact and result["total_count"] != len(expected):
         raise ValueError("Unexpected token size")
-    names = verify(expected, result["repositories"] if exact else result, exact)
+    names = verify(expected, result["repositories"] if exact else result)
     if not exact:
         with open(os.environ["GITHUB_OUTPUT"], "a") as output:
             print("repositories=" + names, file=output)
