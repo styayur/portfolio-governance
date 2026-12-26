@@ -54,13 +54,13 @@ def test_no_false_sync_success(monkeypatch, tmp_path):
     assert json.loads(sync.OUT.read_text())["missing_count"] == 1
 
 
-def test_vendor_digest_fails_closed():
+def test_legacy_tarball_without_import_map_is_rejected():
     path = "file:vendor/example.tgz"
     files = {"package.json": json.dumps(dict(dependencies={"jielliuq": path})),
              "package-lock.json": json.dumps(dict(packages={
                  "node_modules/jielliuq": dict(resolved=path, integrity="wrong")})),
              "vendor/example.tgz": b"changed"}
-    with pytest.raises(ValueError, match="digest"):
+    with pytest.raises(ValueError, match="Missing vendor import map"):
         special_sources.check("Skimmer-Scraper", files.__getitem__)
 
 
@@ -301,3 +301,34 @@ def test_reviewed_project_batch_preserves_limits_and_detects_drift(monkeypatch, 
     with pytest.raises(RuntimeError, match="Reviewed plan changed"):
         sync.execute(set(), [], True)
     assert json.loads(sync.OUT.read_text())["attempted"] == 0
+
+def test_pinned_archive_imports_and_digest():
+    import base64
+    import hashlib
+    pins, imports, files = {}, {}, {}
+    for i, alias in enumerate(("jielliuq", "jielliuq-aperture", "jielliuq-continuity", "v2w-stream")):
+        pkg = "v2w-stream" if alias == "v2w-stream" else "jielliuq"
+        version = f"1.0.{i}"
+        path = f"vendor/{pkg}-{version}.tgz"
+        files[path] = alias.encode()
+        pins[alias] = dict(archive=path, version=version, name=pkg,
+                           repository="github:styayur/" + ("V2Wpro" if i == 3 else "Jielliuq"),
+                           license="MIT" if i == 3 else "AGPL-3.0-only",
+                           integrity="sha512-" + base64.b64encode(hashlib.sha512(files[path]).digest()).decode())
+        imports["#" + alias] = {"types": f"./vendor/{alias}/runtime/index.d.ts",
+                                 "import": f"./vendor/{alias}/runtime/index.js"}
+    files["package-lock.json"] = json.dumps({"packages": {}})
+    files["package.json"] = json.dumps({"imports": imports})
+    files["vendor/pins.json"] = json.dumps(pins)
+    assert special_sources.check("Skimmer-Scraper", files.__getitem__) == {k: v["version"] for k, v in pins.items()}
+    files[path] = b"changed"
+    with pytest.raises(ValueError, match="vendor digest"):
+        special_sources.check("Skimmer-Scraper", files.__getitem__)
+    pins[alias]["archive"] = "../outside.tgz"
+    files["vendor/pins.json"] = json.dumps(pins)
+    with pytest.raises(ValueError, match="provenance"):
+        special_sources.check("Skimmer-Scraper", files.__getitem__)
+    del imports["#jielliuq"]
+    files["package.json"] = json.dumps({"imports": imports})
+    with pytest.raises(ValueError, match="Unmatched"):
+        special_sources.check("Skimmer-Scraper", files.__getitem__)

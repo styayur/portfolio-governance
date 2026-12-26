@@ -184,7 +184,7 @@ def collect(folder):
             if is_error(data):
                 row["signals"].append(data["_category"])
                 row["status"] = "BLOCKED_PERMISSION" if data["_category"] == "PERMISSION" else "DEGRADED"
-            if row["outcome"] == "success" and w["path"].endswith(("/project-sync.yml", "/portfolio-audit.yml", "/native-automerge.yml")) and name == "styayur/portfolio-governance":
+            if row["outcome"] == "success" and w["path"].endswith(("/project-sync.yml", "/portfolio-audit.yml")) and name == "styayur/portfolio-governance":
                 artifacts = gh_json([f"{base}/runs/{row['run_id']}/artifacts"])
                 if not any(not a["expired"] for a in artifacts.get("artifacts", [])):
                     row["signals"].append("missing_run_artifact")

@@ -38,7 +38,7 @@ def ruleset_visibility(repo, rules):
 
 def monitor(now):
     result = {}
-    for name, hours in (("project-sync", 48), ("portfolio-audit", 192), ("native-automerge", 120)):
+    for name, hours in (("project-sync", 48), ("portfolio-audit", 192)):
         path = f"actions/workflows/{name}.yml/runs?event=schedule&branch=main&per_page=1"
         rows = read(CENTRAL, path)["workflow_runs"]
         status = "MISSING"
@@ -57,6 +57,6 @@ if __name__ == "__main__":
         status = monitor(datetime.now(timezone.utc))
         print(json.dumps(status))
         if any(v != "OK" for v in status.values()):
-            print("::warning::Scheduled governance evidence incomplete. Writes remain disabled.")
+            print("::warning::Scheduled governance evidence incomplete.")
     except Exception:
-        raise SystemExit("Monitor evidence unavailable. Writes remain disabled.")
+        raise SystemExit("Monitor evidence unavailable.")

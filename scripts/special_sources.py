@@ -13,15 +13,39 @@ def check(name, read):
     packages = json.loads(read(root + "package-lock.json"))["packages"]
     versions = {}
     if name == "Skimmer-Scraper":
-        for alias in ("jielliuq", "jielliuq-aperture", "jielliuq-continuity", "v2w-stream"):
-            path = manifest["dependencies"][alias]
-            item = packages["node_modules/" + alias]
-            if path != item["resolved"] or not re.fullmatch(r"file:vendor/[\w.-]+\.tgz", path):
-                raise ValueError("vendor path")
-            digest = hashlib.sha512(read(path[5:])).digest()
+        # Current builds resolve pinned tarballs through package imports.
+        # Only read reviewed archive names at the sampled revision.
+        imports = manifest.get("imports", {})
+        if not imports:
+            raise ValueError("Missing vendor import map")
+        pins = json.loads(read("vendor/pins.json"))
+        aliases = {key.split("/")[0] for key in imports}
+        if (not {"jielliuq", "jielliuq-aperture", "jielliuq-continuity", "v2w-stream"} <= pins.keys()
+                or aliases != {"#" + alias for alias in pins} or len(pins) > 16):
+            raise ValueError("Unmatched vendor imports")
+        for alias, item in pins.items():
+            if not re.fullmatch(r"(?:jielliuq|v2w)[a-z0-9-]*", alias):
+                raise ValueError("Invalid vendor alias")
+            jielliuq = alias.startswith("jielliuq")
+            package, repo, license_id = (("jielliuq", "Jielliuq", "AGPL-3.0-only") if jielliuq else
+                                         ("v2w-stream", "V2Wpro", "MIT"))
+            version = item["version"]
+            path = item["archive"]
+            if (not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[a-z0-9.]+)?", version)
+                    or path != f"vendor/{package}-{version}.tgz" or item["name"] != package
+                    or item["repository"] != "github:styayur/" + repo or item["license"] != license_id
+                    or "node_modules/" + alias in packages):
+                raise ValueError("Vendor provenance drift")
+            for key, paths in imports.items():
+                if key.split("/")[0] == "#" + alias:
+                    if not {"types", "import"} <= paths.keys() or not all(
+                            re.fullmatch(r"\./vendor/" + alias + r"/runtime/(?:[\w-]+/)*[\w-]+(?:\.js|\.d\.ts)", value)
+                            for value in paths.values()):
+                        raise ValueError("Unexpected import path")
+            digest = hashlib.sha512(read(path)).digest()
             if item["integrity"] != "sha512-" + base64.b64encode(digest).decode():
                 raise ValueError("vendor digest")
-            versions[alias] = item["version"]
+            versions[alias] = version
     elif name == "rhizomaybor":
         local = json.loads(read("vendor/muya-core/package.json"))
         link = packages["node_modules/@muyajs/core"]
